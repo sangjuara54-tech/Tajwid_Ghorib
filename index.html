@@ -68,13 +68,13 @@
       border-radius: 12px;
       border: 1px solid var(--border);
       display: grid;
-      grid-template-columns: 2fr 1fr auto auto;
+      grid-template-columns: 1.5fr 1.4fr 0.75fr 0.75fr auto auto;
       gap: 12px;
       align-items: end;
       margin-bottom: 18px;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 960px) {
       .controls {
         grid-template-columns: 1fr 1fr;
       }
@@ -105,6 +105,12 @@
       border-color: var(--accent);
     }
 
+    input:disabled {
+      background: #f1f5f9;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: var(--primary);
       color: white;
@@ -126,12 +132,22 @@
 
     .btn-print:hover { background: #0369a1; }
 
+    .verses-wrapper {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
     .verse-card {
       background: var(--card);
-      padding: 22px;
+      padding: 20px 22px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      margin-bottom: 18px;
+    }
+
+    .verse-card.next-surah-card {
+      border-left: 4px solid var(--accent);
     }
 
     .verse-meta {
@@ -140,12 +156,21 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
       border-bottom: 1px dashed var(--border);
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--primary);
+    }
+
+    .verse-role-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
     .sajdah-badge {
@@ -164,7 +189,7 @@
       text-align: right;
       direction: rtl;
       color: #0f172a;
-      padding: 10px 6px;
+      padding: 8px 6px;
       word-spacing: 6px;
     }
 
@@ -184,6 +209,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .table-responsive {
@@ -228,6 +255,18 @@
       line-height: 1.9;
       color: #0f172a;
       background: #fcfdfd;
+    }
+
+    .verse-ref-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 4px;
+      direction: ltr;
     }
 
     .rule-item {
@@ -312,10 +351,13 @@
         color: #000 !important;
         font-size: 8pt;
       }
+      .verses-wrapper {
+        gap: 8px;
+        margin-bottom: 10px;
+      }
       .verse-card {
         border: 1px solid #666;
         padding: 10px 14px;
-        margin-bottom: 10px;
         page-break-inside: avoid;
       }
       .verse-meta {
@@ -356,9 +398,6 @@
         line-height: 1.6;
         width: 22%;
       }
-      .rule-item {
-        padding: 3px 0;
-      }
       .rule-reason {
         font-size: 8.2pt;
       }
@@ -390,9 +429,21 @@
           <option value="">Memuat daftar surah...</option>
         </select>
       </div>
-      <div class="form-group">
-        <label for="ayahInput">Nomor Ayat</label>
+      <div class="form-group full-mobile">
+        <label for="modeSelect">Mode Tampilan Ayat</label>
+        <select id="modeSelect">
+          <option value="single">1 Ayat Tunggal</option>
+          <option value="range">Rentang Ayat (Dalam 1 Surat)</option>
+          <option value="cross_surah">Lintas Surah (Ayat Terakhir + Ayat 1 Berikutnya)</option>
+        </select>
+      </div>
+      <div class="form-group" id="startAyahGroup">
+        <label for="ayahInput" id="ayahInputLabel">Nomor Ayat</label>
         <input type="number" id="ayahInput" min="1" value="1" />
+      </div>
+      <div class="form-group" id="endAyahGroup" style="display:none;">
+        <label for="ayahEndInput">Sampai Ayat</label>
+        <input type="number" id="ayahEndInput" min="1" value="2" />
       </div>
       <div class="form-group">
         <button class="btn-primary" id="analyzeBtn">Analisis Ayat</button>
@@ -402,13 +453,7 @@
       </div>
     </div>
 
-    <div class="verse-card" id="verseCard" style="display:none;">
-      <div class="verse-meta">
-        <span id="verseTitle">QS. Al-Fatihah : 1</span>
-        <span id="sajdahBadge" class="sajdah-badge" style="display:none;">Ayat Sajdah (Disunnahkan Sujud Tilawah)</span>
-      </div>
-      <div class="arabic-display" id="arabicText"></div>
-    </div>
+    <div class="verses-wrapper" id="versesWrapper" style="display:none;"></div>
 
     <div class="table-card">
       <div class="table-header">
@@ -441,7 +486,6 @@
     // 1. DATABASE LENGKAP BACAAN GHARIB (INTEGRASI DARI GHORIB 1.2)
     // =========================================================================
     const GHARIB_DB = {
-      // --- A. HUKUM ALIF: Alif didahului fathah tetap dibaca panjang ---
       "2:125": [
         {
           match: "طَهِّرَا",
@@ -466,8 +510,6 @@
           reason: "Alif didahului fathah pada lafadz 'وما ظلمونا' (Na-nya) tetap dibaca panjang 2 harakat."
         }
       ],
-
-      // --- B. HUKUM ALIF: Alif didahului fathah di akhir kalimat dibaca pendek (Shifr Mustadir) ---
       "13:30": [
         {
           match: "لِتَتْلُوا",
@@ -524,8 +566,6 @@
           reason: "Alif bertanda bulat sempurna (Shifr Mustadir); jika dibaca waqaf Dal-nya dibaca sukun ('wa Tsamud'), jika dibaca washal Dal-nya dibaca pendek ('wa Tsamuda')."
         }
       ],
-
-      // --- C. HUKUM ALIF: Alif didahului fathah di tengah kalimat dibaca pendek ---
       "18:23": [
         {
           match: "لِشَايْءٍ",
@@ -564,8 +604,6 @@
           reason: "Terdapat alif tambahan setelah Lam berharakat fathah sebelum Hamzah ('la'adzbahannahu'); alif dibaca pendek."
         }
       ],
-
-      // --- D. HUKUM ALIF: Pendek ketika Washal, Panjang ketika Waqaf (Alif Sab'ah / Shifr Mustathil) ---
       "33:10": [
         {
           match: "الظُّنُونَا",
@@ -646,8 +684,6 @@
           reason: "Jika dibaca waqaf Na-nya tetap dibaca panjang 2 harakat ('wa anaa'), jika dibaca washal Na-nya dibaca pendek ('wa ana rabbukum')."
         }
       ],
-
-      // --- E. HUKUM ALIF: Na didahului Alif / Hamzah tetap dibaca panjang ---
       "25:49": [
         {
           match: "وَأَنَاسِيَّ",
@@ -696,8 +732,6 @@
           reason: "Huruf Na di akhir kata 'aba'ana' dibaca panjang 2 harakat karena didahului huruf hamzah."
         }
       ],
-
-      // --- F. HUKUM ALIF: Alif didahului kasrah dianggap tidak ada ---
       "18:25": [
         {
           match: "مِائَةٍ",
@@ -736,8 +770,6 @@
           reason: "Terdapat alif tambahan setelah Jim kasrah dan Ya sukun pada lafadz 'wa ji'a'; alif tersebut dianggap tidak ada."
         }
       ],
-
-      // --- G. HUKUM WAW ---
       "17:5": [
         {
           match: "أُولَاهُمَا",
@@ -810,8 +842,6 @@
           reason: "Huruf Waw setelah Hamzah dhammah pada kata 'sa'urikum' dianggap tidak ada sehingga U-nya dibaca pendek 1 harakat."
         }
       ],
-
-      // --- H. HUKUM YA ---
       "19:5": [
         {
           match: "وَرَائِي",
@@ -892,8 +922,6 @@
           reason: "Tulisannya tidak ada Ya besar; jika dibaca waqaf boleh ditambah Ya sukun ('atani') atau dibuang ('atan'). Jika washal wajib dibaca Ya berharakat fathah ('ataniyallahu')."
         }
       ],
-
-      // --- I. HAMZAH WASHAL ---
       "29:41": [
         {
           match: "اتَّخَذَتْ",
@@ -958,8 +986,6 @@
           reason: "Jika memulai bacaan dari kata ini (ibtida'), hamzah washal dibaca kasrah dan hamzah kedua yang sukun diganti huruf mad Ya sukun sehingga dibaca 'i'tuni' (dibaca panjang 'ituni')."
         }
       ],
-
-      // --- J. HURUF DAN HARAKAT KHUSUS (Isymam, Tashil, Imalah, Saktah, Shad/Sin, dll) ---
       "12:11": [
         {
           match: "تَأْمَنَّا",
@@ -1236,6 +1262,13 @@
       return units;
     }
 
+    function extractCleanTokens(verseText) {
+      return verseText
+        .split(/\s+/)
+        .map(w => w.trim())
+        .filter(w => w && !/^[\u0660-\u06690-9\u06DD\u06D6-\u06ED\u06DE\u06E9]+$/.test(w));
+    }
+
     function getFirstConsonant(word) {
       const units = tokenizeArabicWord(word);
       for (let u of units) {
@@ -1271,19 +1304,19 @@
     // =========================================================================
     // 4. MESIN ANALISIS MULTI-HUKUM (13 MATERI TAJWID + GHARIB)
     // =========================================================================
-    function analyzeVerseWords(surahNum, ayahNum, verseText) {
+    function analyzeVerseWords(surahNum, ayahNum, verseText, options = {}) {
       const key = `${surahNum}:${ayahNum}`;
-      const rawTokens = verseText
-        .split(/\s+/)
-        .map(w => w.trim())
-        .filter(w => w && !/^[\u0660-\u06690-9\u06DD\u06D6-\u06ED\u06DE\u06E9]+$/.test(w));
+      const rawTokens = extractCleanTokens(verseText);
+      const externalPrevWord = options.externalPrevWord || null;
+      const externalNextWord = options.externalNextWord || null;
+      const verseLabel = options.verseLabel || `QS. ${surahNum}:${ayahNum}`;
 
       const results = [];
 
       for (let wIdx = 0; wIdx < rawTokens.length; wIdx++) {
         const word = rawTokens[wIdx];
-        const prevWord = wIdx > 0 ? rawTokens[wIdx - 1] : null;
-        const nextWord = wIdx + 1 < rawTokens.length ? rawTokens[wIdx + 1] : null;
+        const prevWord = wIdx > 0 ? rawTokens[wIdx - 1] : externalPrevWord;
+        const nextWord = wIdx + 1 < rawTokens.length ? rawTokens[wIdx + 1] : externalNextWord;
         const plainStrict = stripDiacriticsStrict(word);
         const plainNorm = stripDiacritics(word);
         const units = tokenizeArabicWord(word);
@@ -1296,9 +1329,7 @@
           }
         };
 
-        // -------------------------------------------------------------------
-        // A. CEK DATABASE GHARIB PADA LAFADZ INI (Pencocokan Cerdas Utsmani)
-        // -------------------------------------------------------------------
+        // A. CEK DATABASE GHARIB PADA LAFADZ INI
         if (GHARIB_DB[key]) {
           for (const gItem of GHARIB_DB[key]) {
             const matchNorm = stripDiacritics(gItem.match);
@@ -1312,9 +1343,7 @@
           }
         }
 
-        // -------------------------------------------------------------------
-        // B. MATERI 11: LAM JALALAH (لَفْظُ الْجَلَالَةِ - الله)
-        // -------------------------------------------------------------------
+        // B. MATERI 11: LAM JALALAH
         if (isLafadzAllah(plainStrict)) {
           let prevDiac = "";
           const lamIdx = units.findIndex((u, idx) => u.char === "ل" && units[idx + 1]?.char === "ل" && units[idx + 2]?.char === "ه");
@@ -1351,9 +1380,7 @@
           }
         }
 
-        // -------------------------------------------------------------------
-        // C. MATERI 6: HUKUM AL TA'RIF (ال) — QAMARIYAH & SYAMSIYAH
-        // -------------------------------------------------------------------
+        // C. MATERI 6: HUKUM AL TA'RIF
         if (!isLafadzAllah(plainStrict)) {
           for (let i = 0; i < units.length - 2; i++) {
             const u0 = units[i];
@@ -1377,15 +1404,13 @@
           }
         }
 
-        // -------------------------------------------------------------------
-        // D. PEMINDAIAN PER HURUF DALAM SATU LAFADZ (MATERI 1 - 13)
-        // -------------------------------------------------------------------
+        // D. PEMINDAIAN PER HURUF DALAM SATU LAFADZ
         for (let i = 0; i < units.length; i++) {
           const curr = units[i];
           const next = i + 1 < units.length ? units[i + 1] : null;
           const prev = i > 0 ? units[i - 1] : null;
 
-          // 1. MATERI 4: GHUNNAH MUSYADDADAH (نّ atau مّ MURNI)
+          // 1. GHUNNAH MUSYADDADAH
           if ((curr.char === "ن" || curr.char === "م") && curr.diac.includes(H_SHADDA)) {
             const isPrecededByNunSukunSameWord =
               prev && prev.char === "ن" && !hasVowel(prev.diac) && !prev.diac.includes(H_SHADDA);
@@ -1421,7 +1446,7 @@
             }
           }
 
-          // 2. MATERI 1 & 2: HUKUM NUN SUKUN (نْ) & IDZHAR MUTHLAQ
+          // 2. HUKUM NUN SUKUN & IDZHAR MUTHLAQ
           const isNunSukunUtsmani =
             curr.char === "ن" &&
             !hasVowel(curr.diac) &&
@@ -1524,7 +1549,7 @@
             }
           }
 
-          // 3. MATERI 3: HUKUM MIM SUKUN (مْ)
+          // 3. HUKUM MIM SUKUN
           const isMimSukun = curr.char === "م" && !hasVowel(curr.diac) && !curr.diac.includes(H_SHADDA);
           if (isMimSukun) {
             let targetUnit = next;
@@ -1554,7 +1579,7 @@
             }
           }
 
-          // 4. MATERI 5: IDGHAM MUTAMATSILAIN, MUTAJANISAIN, MUTAQARIBAIN
+          // 4. IDGHAM MUTAMATSILAIN, MUTAJANISAIN, MUTAQARIBAIN
           let nextCons = next;
           if (!nextCons && nextWord) nextCons = getFirstConsonant(nextWord);
 
@@ -1593,10 +1618,10 @@
             }
           }
 
-          // 5. MATERI 7: QALQALAH (ق ط ب ج د)
+          // 5. QALQALAH
           if (QALQALAH_LETTERS.has(curr.char)) {
             const isMidSukun = hasSukun(curr.diac) && i < units.length - 1;
-            const isEndWord = i === units.length - 1 && wIdx === rawTokens.length - 1;
+            const isEndWord = i === units.length - 1 && wIdx === rawTokens.length - 1 && !externalNextWord;
             if (isMidSukun) {
               addRule(
                 "Qalqalah Sughra",
@@ -1613,7 +1638,7 @@
             }
           }
 
-          // 6. MATERI 8: HURUF ISTI'LA' (خ ص ض غ ط ق ظ)
+          // 6. HURUF ISTI'LA'
           if (ISTILA_LETTERS.has(curr.char)) {
             addRule(
               `Huruf Isti'la' (${curr.char}) — Tafkhim`,
@@ -1622,7 +1647,7 @@
             );
           }
 
-          // 7. MATERI 10: HUKUM RA (ر) — TAFKHIM & TARQIQ
+          // 7. HUKUM RA
           if (curr.char === "ر") {
             const d = curr.diac;
             if (d.includes(H_FATHAH) || d.includes(H_FATHATAN) || d.includes(H_DAMMAH) || d.includes(H_DAMMATAN)) {
@@ -1662,7 +1687,7 @@
             }
           }
 
-          // 8. MATERI 12 & 13: MAD ASLI (THABI'I) & MAD FAR'I
+          // 8. MAD ASLI & MAD FAR'I
           const isExplicitMadLetter = (curr.char === "ا" || curr.char === "و" || curr.char === "ي" || curr.char === "ى");
           const isAlifMad = (curr.char === "ا" || curr.char === "ى" || curr.diac.includes(H_DAGGER_ALIF)) &&
                             (curr.diac.includes(H_DAGGER_ALIF) || (prev && (prev.diac.includes(H_FATHAH) || prev.diac.includes(H_DAGGER_ALIF))));
@@ -1680,7 +1705,7 @@
             const isHamzahAfterSameWord = afterMad && ["ء", "أ", "إ", "ؤ", "ئ"].includes(afterMad.char);
             const isShaddaAfterSameWord = afterMad && afterMad.diac.includes(H_SHADDA);
             const isSukunAfterSameWord = afterMad && hasSukun(afterMad.diac) && i + 1 < units.length - 1;
-            const isLastLetterBeforeWaqaf = wIdx === rawTokens.length - 1 && i === units.length - 2;
+            const isLastLetterBeforeWaqaf = wIdx === rawTokens.length - 1 && i === units.length - 2 && !externalNextWord;
 
             const isEndMad = i === units.length - 1 || (i === units.length - 2 && units[i + 1].char === "ا");
             const nextFirst = nextWord ? tokenizeArabicWord(nextWord)[0] : null;
@@ -1727,6 +1752,7 @@
 
           if (
             wIdx === rawTokens.length - 1 &&
+            !externalNextWord &&
             curr.diac.includes(H_FATHATAN) &&
             curr.char !== "ة" &&
             (i === units.length - 1 || (i === units.length - 2 && (units[i + 1].char === "ا" || units[i + 1].char === "ى")))
@@ -1740,6 +1766,7 @@
 
           if (
             wIdx === rawTokens.length - 1 &&
+            !externalNextWord &&
             i === units.length - 2 &&
             (curr.char === "و" || curr.char === "ي") &&
             hasSukun(curr.diac) &&
@@ -1789,6 +1816,7 @@
         if (lawsFound.length > 0) {
           results.push({
             lafadz: word,
+            verseLabel,
             rules: lawsFound
           });
         }
@@ -1801,17 +1829,57 @@
     // 5. INTEGRASI API AL-QUR'AN RASM UTSMANI & RENDER UI
     // =========================================================================
     const surahSelect = document.getElementById("surahSelect");
+    const modeSelect = document.getElementById("modeSelect");
+    const ayahInputLabel = document.getElementById("ayahInputLabel");
     const ayahInput = document.getElementById("ayahInput");
+    const endAyahGroup = document.getElementById("endAyahGroup");
+    const ayahEndInput = document.getElementById("ayahEndInput");
     const analyzeBtn = document.getElementById("analyzeBtn");
-    const verseCard = document.getElementById("verseCard");
-    const verseTitle = document.getElementById("verseTitle");
-    const sajdahBadge = document.getElementById("sajdahBadge");
-    const arabicText = document.getElementById("arabicText");
+    const versesWrapper = document.getElementById("versesWrapper");
     const resultBody = document.getElementById("resultBody");
     const ruleSummaryCount = document.getElementById("ruleSummaryCount");
     const printFooter = document.getElementById("printFooter");
 
     let surahList = [];
+
+    function syncInputWithMode() {
+      const surahNum = parseInt(surahSelect.value, 10) || 1;
+      const surahInfo = surahList.find(s => s.number === surahNum);
+      const mode = modeSelect.value;
+
+      if (mode === "cross_surah") {
+        ayahInputLabel.textContent = "Nomor Ayat";
+        ayahInput.disabled = true;
+        endAyahGroup.style.display = "none";
+        if (surahInfo) {
+          ayahInput.value = surahInfo.numberOfAyahs;
+        }
+      } else if (mode === "range") {
+        ayahInputLabel.textContent = "Dari Ayat";
+        ayahInput.disabled = false;
+        endAyahGroup.style.display = "block";
+        const maxAyah = surahInfo ? surahInfo.numberOfAyahs : 7;
+        let startVal = parseInt(ayahInput.value, 10) || 1;
+        if (startVal > maxAyah) startVal = 1;
+        ayahInput.value = startVal;
+        ayahInput.max = maxAyah;
+        ayahEndInput.max = maxAyah;
+        const defaultEnd = Math.min(startVal + 1, maxAyah);
+        if (!ayahEndInput.value || parseInt(ayahEndInput.value, 10) < startVal || parseInt(ayahEndInput.value, 10) > maxAyah) {
+          ayahEndInput.value = defaultEnd;
+        }
+      } else {
+        ayahInputLabel.textContent = "Nomor Ayat";
+        ayahInput.disabled = false;
+        endAyahGroup.style.display = "none";
+        if (surahInfo) {
+          ayahInput.max = surahInfo.numberOfAyahs;
+          if (parseInt(ayahInput.value, 10) > surahInfo.numberOfAyahs) {
+            ayahInput.value = 1;
+          }
+        }
+      }
+    }
 
     async function loadSurahs() {
       try {
@@ -1821,43 +1889,147 @@
         surahSelect.innerHTML = surahList
           .map(s => `<option value="${s.number}">${s.number}. ${s.englishName} (${s.name}) — ${s.numberOfAyahs} Ayat</option>`)
           .join("");
+        syncInputWithMode();
         analyzeAyah();
       } catch (err) {
         surahSelect.innerHTML = `<option value="1">1. Al-Fatihah (Gagal memuat daftar online)</option>`;
       }
     }
 
+    async function fetchSingleAyah(sNum, aNum) {
+      const res = await fetch(`https://api.alquran.cloud/v1/ayah/${sNum}:${aNum}/quran-uthmani`);
+      const json = await res.json();
+      if (json.code !== 200) throw new Error(`Ayat ${sNum}:${aNum} tidak ditemukan`);
+      return json.data;
+    }
+
+    function renderVerseCardHtml(data, roleLabel, isHighlighted = false) {
+      const key = `${data.surah.number}:${data.numberInSurah}`;
+      const sajdahHtml = AYAT_SAJDAH.has(key)
+        ? `<span class="sajdah-badge">Ayat Sajdah (Disunnahkan Sujud Tilawah)</span>`
+        : "";
+
+      return `
+        <div class="verse-card ${isHighlighted ? "next-surah-card" : ""}">
+          <div class="verse-meta">
+            <span>QS. ${data.surah.englishName} (${data.surah.name}) : Ayat ${data.numberInSurah}</span>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              ${roleLabel ? `<span class="verse-role-badge">${roleLabel}</span>` : ""}
+              ${sajdahHtml}
+            </div>
+          </div>
+          <div class="arabic-display">${data.text}</div>
+        </div>
+      `;
+    }
+
+    function analyzeChainedVerses(verseDataList, roleBuilder) {
+      let cardsHtml = "";
+      let combinedResults = [];
+
+      const tokensPerVerse = verseDataList.map(v => extractCleanTokens(v.text));
+
+      for (let i = 0; i < verseDataList.length; i++) {
+        const vData = verseDataList[i];
+        const prevTokens = i > 0 ? tokensPerVerse[i - 1] : null;
+        const nextTokens = i + 1 < verseDataList.length ? tokensPerVerse[i + 1] : null;
+
+        const externalPrevWord = prevTokens && prevTokens.length > 0 ? prevTokens[prevTokens.length - 1] : null;
+        const externalNextWord = nextTokens && nextTokens.length > 0 ? nextTokens[0] : null;
+
+        const roleLabel = roleBuilder ? roleBuilder(vData, i) : "";
+        cardsHtml += renderVerseCardHtml(vData, roleLabel, i > 0);
+
+        const analyzed = analyzeVerseWords(vData.surah.number, vData.numberInSurah, vData.text, {
+          externalPrevWord,
+          externalNextWord,
+          verseLabel: `QS. ${vData.surah.englishName} : ${vData.numberInSurah}`
+        });
+
+        combinedResults = combinedResults.concat(analyzed);
+      }
+
+      return { cardsHtml, combinedResults };
+    }
+
     async function analyzeAyah() {
       const surahNum = parseInt(surahSelect.value, 10) || 1;
-      const ayahNum = parseInt(ayahInput.value, 10) || 1;
       const surahInfo = surahList.find(s => s.number === surahNum);
+      const mode = modeSelect.value;
 
-      if (surahInfo && (ayahNum < 1 || ayahNum > surahInfo.numberOfAyahs)) {
+      let startAyah = parseInt(ayahInput.value, 10) || 1;
+      if (mode === "cross_surah" && surahInfo) {
+        startAyah = surahInfo.numberOfAyahs;
+        ayahInput.value = startAyah;
+      }
+
+      if (surahInfo && (startAyah < 1 || startAyah > surahInfo.numberOfAyahs)) {
         alert(`Surah ${surahInfo.englishName} hanya memiliki ${surahInfo.numberOfAyahs} ayat.`);
+        return;
+      }
+
+      if (mode === "range") {
+        const endAyah = parseInt(ayahEndInput.value, 10) || startAyah;
+        if (surahInfo && (endAyah < startAyah || endAyah > surahInfo.numberOfAyahs)) {
+          alert(`Rentang ayat harus antara ayat ${startAyah} sampai ${surahInfo.numberOfAyahs} pada Surah ${surahInfo.englishName}.`);
+          return;
+        }
+        if (endAyah - startAyah + 1 > 20) {
+          alert("Maksimal 20 ayat dalam satu kali analisis rentang ayat agar tampilan tetap optimal.");
+          return;
+        }
+      }
+
+      if (mode === "cross_surah" && surahNum >= 114) {
+        alert("Surah An-Nas (114) adalah surah terakhir. Pilih surah 1–113 untuk melihat surah berikutnya.");
         return;
       }
 
       resultBody.innerHTML = `<tr><td colspan="3" class="status-msg">Mengambil teks Rasm Utsmani dan menganalisis seluruh hukum bacaan...</td></tr>`;
 
       try {
-        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${surahNum}:${ayahNum}/quran-uthmani`);
-        const json = await res.json();
-        if (json.code !== 200) throw new Error("Ayat tidak ditemukan");
+        let verseCardsHtml = "";
+        let analyzed = [];
 
-        const data = json.data;
-        const textUthmani = data.text;
+        if (mode === "single") {
+          const data = await fetchSingleAyah(surahNum, startAyah);
+          verseCardsHtml = renderVerseCardHtml(data, "Ayat Tunggal", false);
+          analyzed = analyzeVerseWords(surahNum, startAyah, data.text, {
+            verseLabel: `QS. ${data.surah.englishName} : ${data.numberInSurah}`
+          });
+        } else if (mode === "range") {
+          const endAyah = parseInt(ayahEndInput.value, 10) || startAyah;
+          const fetchPromises = [];
+          for (let a = startAyah; a <= endAyah; a++) {
+            fetchPromises.push(fetchSingleAyah(surahNum, a));
+          }
+          const verseDataList = await Promise.all(fetchPromises);
+          const totalInRange = verseDataList.length;
 
-        verseCard.style.display = "block";
-        verseTitle.textContent = `QS. ${data.surah.englishName} (${data.surah.name}) : Ayat ${data.numberInSurah}`;
-        arabicText.textContent = textUthmani;
-
-        if (AYAT_SAJDAH.has(`${surahNum}:${ayahNum}`)) {
-          sajdahBadge.style.display = "inline-block";
+          const chained = analyzeChainedVerses(
+            verseDataList,
+            (vData, idx) => `Ayat ${idx + 1} dari ${totalInRange} (Rentang ${startAyah}–${endAyah})`
+          );
+          verseCardsHtml = chained.cardsHtml;
+          analyzed = chained.combinedResults;
         } else {
-          sajdahBadge.style.display = "none";
+          const nextSurahNum = surahNum + 1;
+          const [dataLast, dataFirstNext] = await Promise.all([
+            fetchSingleAyah(surahNum, startAyah),
+            fetchSingleAyah(nextSurahNum, 1)
+          ]);
+
+          const chained = analyzeChainedVerses(
+            [dataLast, dataFirstNext],
+            (vData, idx) => (idx === 0 ? `Ayat Terakhir Surah ${surahNum}` : `Ayat Pertama Surah ${nextSurahNum}`)
+          );
+          verseCardsHtml = chained.cardsHtml;
+          analyzed = chained.combinedResults;
         }
 
-        const analyzed = analyzeVerseWords(surahNum, ayahNum, textUthmani);
+        versesWrapper.style.display = "grid";
+        versesWrapper.innerHTML = verseCardsHtml;
+
         let totalRules = 0;
         analyzed.forEach(item => (totalRules += item.rules.length));
 
@@ -1885,7 +2057,10 @@
             return `
               <tr>
                 <td class="col-no">${idx + 1}</td>
-                <td class="col-lafadz">${item.lafadz}</td>
+                <td class="col-lafadz">
+                  <div>${item.lafadz}</div>
+                  <span class="verse-ref-tag">${item.verseLabel}</span>
+                </td>
                 <td>${rulesHtml}</td>
               </tr>
             `;
@@ -1900,12 +2075,39 @@
     }
 
     surahSelect.addEventListener("change", () => {
-      ayahInput.value = 1;
+      if (modeSelect.value === "cross_surah") {
+        syncInputWithMode();
+      } else if (modeSelect.value === "range") {
+        ayahInput.value = 1;
+        ayahEndInput.value = 2;
+        syncInputWithMode();
+      } else {
+        ayahInput.value = 1;
+        syncInputWithMode();
+      }
       analyzeAyah();
+    });
+
+    modeSelect.addEventListener("change", () => {
+      syncInputWithMode();
+      analyzeAyah();
+    });
+
+    ayahInput.addEventListener("change", () => {
+      if (modeSelect.value === "range") {
+        const startVal = parseInt(ayahInput.value, 10) || 1;
+        const endVal = parseInt(ayahEndInput.value, 10) || startVal;
+        if (endVal < startVal) {
+          ayahEndInput.value = startVal;
+        }
+      }
     });
 
     analyzeBtn.addEventListener("click", analyzeAyah);
     ayahInput.addEventListener("keypress", e => {
+      if (e.key === "Enter") analyzeAyah();
+    });
+    ayahEndInput.addEventListener("keypress", e => {
       if (e.key === "Enter") analyzeAyah();
     });
 
