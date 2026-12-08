@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Lengkap Tajwid & Gharib Al-Qur'an</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-light: #d1e7dd;
+      --accent: #198754;
+      --bg: #f8faf9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --gharib-bg: #fef3c7;
+      --gharib-text: #92400e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(15, 81, 50, 0.15);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      opacity: 0.92;
+    }
+
+    .developer-badge {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      opacity: 0.88;
+      font-weight: 500;
+    }
+
+    .controls {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 2fr 1fr auto auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 768px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+      .controls .full-mobile {
+        grid-column: span 2;
+      }
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--primary);
+    }
+
+    select, input, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    select:focus, input:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover { background: #0a3622; }
+
+    .btn-print {
+      background: #0284c7;
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-print:hover { background: #0369a1; }
+
+    .verse-card {
+      background: var(--card);
+      padding: 22px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .verse-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .sajdah-badge {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .arabic-display {
+      font-family: 'Amiri Quran', 'LPMQ Isep Misbah', serif;
+      font-size: 2rem;
+      line-height: 2.3;
+      text-align: right;
+      direction: rtl;
+      color: #0f172a;
+      padding: 10px 6px;
+      word-spacing: 6px;
+    }
+
+    .table-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 14px 18px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    td.col-no {
+      width: 45px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    td.col-lafadz {
+      width: 24%;
+      text-align: right;
+      direction: rtl;
+      font-family: 'Amiri Quran', 'LPMQ Isep Misbah', serif;
+      font-size: 1.55rem;
+      line-height: 1.9;
+      color: #0f172a;
+      background: #fcfdfd;
+    }
+
+    .rule-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .rule-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .rule-item:first-child {
+      padding-top: 0;
+    }
+
+    .rule-title {
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .rule-title.gharib {
+      background: var(--gharib-bg);
+      color: var(--gharib-text);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .rule-cat {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .rule-reason {
+      display: block;
+      font-size: 0.85rem;
+      color: #334155;
+      margin-top: 3px;
+    }
+
+    .status-msg {
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .print-footer {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+      body {
+        background: white;
+        padding: 0;
+        font-size: 9.5pt;
+      }
+      .controls, .btn-print, header p {
+        display: none !important;
+      }
+      header {
+        background: none !important;
+        color: #000 !important;
+        border: 1.5px solid #000;
+        padding: 8px 12px;
+        margin-bottom: 10px;
+        box-shadow: none;
+      }
+      header h1 {
+        font-size: 12pt;
+      }
+      .developer-badge {
+        color: #000 !important;
+        font-size: 8pt;
+      }
+      .verse-card {
+        border: 1px solid #666;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        page-break-inside: avoid;
+      }
+      .verse-meta {
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+        font-size: 9pt;
+        color: #000;
+      }
+      .arabic-display {
+        font-size: 16pt;
+        line-height: 1.9;
+        padding: 2px 0;
+      }
+      .table-card {
+        border: 1px solid #666;
+      }
+      .table-header {
+        background: #eee !important;
+        color: #000 !important;
+        padding: 6px 10px;
+        font-size: 9.5pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      th, td {
+        padding: 5px 8px;
+        border-bottom: 1px solid #999;
+        font-size: 8.5pt;
+      }
+      th {
+        background: #f3f3f3 !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      td.col-lafadz {
+        font-size: 13pt;
+        line-height: 1.6;
+        width: 22%;
+      }
+      .rule-item {
+        padding: 3px 0;
+      }
+      .rule-reason {
+        font-size: 8.2pt;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      .print-footer {
+        display: block;
+        margin-top: 8px;
+        font-size: 7.5pt;
+        color: #555;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Identifikasi Multi-Hukum Tajwid & Gharib Al-Qur'an</h1>
+      <p>Analisis lengkap per lafadz berdasarkan 13 Materi Ilmu Tajwid & Database Lengkap Bacaan Gharib (Kaidah Rasm Utsmani)</p>
+      <div class="developer-badge">Dikembangkan oleh: Mokh Agus Khoirunniam, S.Pd.</div>
+    </header>
+
+    <div class="controls">
+      <div class="form-group full-mobile">
+        <label for="surahSelect">Pilih Surah</label>
+        <select id="surahSelect">
+          <option value="">Memuat daftar surah...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="ayahInput">Nomor Ayat</label>
+        <input type="number" id="ayahInput" min="1" value="1" />
+      </div>
+      <div class="form-group">
+        <button class="btn-primary" id="analyzeBtn">Analisis Ayat</button>
+      </div>
+      <div class="form-group">
+        <button class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+      </div>
+    </div>
+
+    <div class="verse-card" id="verseCard" style="display:none;">
+      <div class="verse-meta">
+        <span id="verseTitle">QS. Al-Fatihah : 1</span>
+        <span id="sajdahBadge" class="sajdah-badge" style="display:none;">Ayat Sajdah (Disunnahkan Sujud Tilawah)</span>
+      </div>
+      <div class="arabic-display" id="arabicText"></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <span>Rincian Hukum Bacaan & Alasan per Lafadz</span>
+        <span id="ruleSummaryCount" style="font-size:0.82rem; font-weight:600;"></span>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px; text-align:center;">No</th>
+              <th style="width:24%; text-align:right;">Lafadz</th>
+              <th>Seluruh Hukum Bacaan & Alasan Lengkap</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody">
+            <tr>
+              <td colspan="3" class="status-msg">Pilih surah dan nomor ayat, lalu klik <strong>Analisis Ayat</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="print-footer" id="printFooter"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATABASE LENGKAP BACAAN GHARIB (INTEGRASI DARI GHORIB 1.2)
+    // =========================================================================
+    const GHARIB_DB = {
+      // --- A. HUKUM ALIF: Alif didahului fathah tetap dibaca panjang ---
+      "2:125": [
+        {
+          match: "طَهِّرَا",
+          law: "Gharib: Hukum Alif (Tetap Dibaca Panjang)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif didahului fathah pada lafadz 'ان طهرا' (Ra-nya) tetap dibaca panjang 2 harakat (menunjukkan dhamir mutsanna/dua orang: Nabi Ibrahim & Ismail)."
+        }
+      ],
+      "5:38": [
+        {
+          match: "كَسَبَا",
+          law: "Gharib: Hukum Alif (Tetap Dibaca Panjang)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif didahului fathah pada lafadz 'بما كسبا' (Ba-nya) tetap dibaca panjang 2 harakat."
+        }
+      ],
+      "2:57": [
+        {
+          match: "ظَلَمُونَا",
+          law: "Gharib: Hukum Alif (Tetap Dibaca Panjang)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif didahului fathah pada lafadz 'وما ظلمونا' (Na-nya) tetap dibaca panjang 2 harakat."
+        }
+      ],
+
+      // --- B. HUKUM ALIF: Alif didahului fathah di akhir kalimat dibaca pendek (Shifr Mustadir) ---
+      "13:30": [
+        {
+          match: "لِتَتْلُوا",
+          law: "Gharib: Hukum Alif di Akhir Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif bertanda bulat sempurna (Shifr Mustadir) di akhir kata; jika dibaca waqaf Waw-nya dibaca sukun ('litatluw'), jika dibaca washal Waw-nya dibaca pendek ('litatluwa')."
+        }
+      ],
+      "30:39": [
+        {
+          match: "لِيَرْبُوا",
+          law: "Gharib: Hukum Alif di Akhir Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif bertanda bulat sempurna (Shifr Mustadir); jika dibaca waqaf Waw-nya dibaca sukun ('liyarbuw'), jika dibaca washal Waw-nya dibaca pendek ('liyarbuwa')."
+        }
+      ],
+      "47:4": [
+        {
+          match: "لِيَبْلُوا",
+          law: "Gharib: Hukum Alif di Akhir Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif bertanda bulat sempurna (Shifr Mustadir); jika dibaca waqaf Waw-nya dibaca sukun ('liyabluw'), jika dibaca washal Waw-nya dibaca pendek ('liyabluwa')."
+        }
+      ],
+      "47:31": [
+        {
+          match: "وَنَبْلُوا",
+          law: "Gharib: Hukum Alif di Akhir Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif bertanda bulat sempurna (Shifr Mustadir); jika dibaca waqaf Waw-nya dibaca sukun ('wa nabluw'), jika dibaca washal Waw-nya dibaca pendek ('wa nabluwa')."
+        }
+      ],
+      "18:14": [
+        {
+          match: "نَدْعُوا",
+          law: "Gharib: Hukum Alif di Akhir Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif bertanda bulat sempurna (Shifr Mustadir); jika dibaca waqaf Waw-nya dibaca sukun ('lan nad'uw'), jika dibaca washal Waw-nya dibaca pendek ('lan nad'uwa')."
+        }
+      ],
+      "11:68": [
+        {
+          match: "ثَمُودَا",
+          law: "Gharib: Hukum Alif di Akhir Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif bertanda bulat sempurna (Shifr Mustadir); jika dibaca waqaf Dal-nya dibaca sukun ('Tsamud'), jika dibaca washal Dal-nya dibaca pendek ('Tsamuda')."
+        }
+      ],
+      "29:38": [
+        {
+          match: "وَثَمُودَا",
+          law: "Gharib: Hukum Alif di Akhir Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif bertanda bulat sempurna (Shifr Mustadir); jika dibaca waqaf Dal-nya dibaca sukun ('wa Tsamud'), jika dibaca washal Dal-nya dibaca pendek ('wa Tsamuda')."
+        }
+      ],
+
+      // --- C. HUKUM ALIF: Alif didahului fathah di tengah kalimat dibaca pendek ---
+      "18:23": [
+        {
+          match: "لِشَايْءٍ",
+          law: "Gharib: Hukum Alif di Tengah Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Terdapat huruf alif tambahan bertanda bulat di tengah kata setelah Syin berharakat fathah; alif dianggap tidak ada sehingga dibaca pendek ('lisyai'in')."
+        }
+      ],
+      "12:87": [
+        {
+          match: "تَايْـَٔسُوا",
+          law: "Gharib: Hukum Alif di Tengah Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif didahului fathah di tengah kata 'wa la tai'asu' dibaca pendek (tidak berfungsi sebagai mad)."
+        },
+        {
+          match: "يَايْـَٔسُ",
+          law: "Gharib: Hukum Alif di Tengah Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif didahului fathah di tengah kata 'la yai'asu' dibaca pendek (tidak berfungsi sebagai mad)."
+        }
+      ],
+      "13:31": [
+        {
+          match: "يَايْـَٔسِ",
+          law: "Gharib: Hukum Alif di Tengah Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Alif didahului fathah di tengah kata 'afalam yai'asi' dibaca pendek (tidak berfungsi sebagai mad)."
+        }
+      ],
+      "27:21": [
+        {
+          match: "لَاأَذْبَحَنَّهُ",
+          law: "Gharib: Hukum Alif di Tengah Kalimat (Dibaca Pendek)",
+          category: "Gharib: Hukum Alif",
+          reason: "Terdapat alif tambahan setelah Lam berharakat fathah sebelum Hamzah ('la'adzbahannahu'); alif dibaca pendek."
+        }
+      ],
+
+      // --- D. HUKUM ALIF: Pendek ketika Washal, Panjang ketika Waqaf (Alif Sab'ah / Shifr Mustathil) ---
+      "33:10": [
+        {
+          match: "الظُّنُونَا",
+          law: "Gharib: Alif Sab'ah / Shifr Mustathil",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf Na-nya tetap dibaca panjang 2 harakat ('azh-zhununa'), jika dibaca washal Na-nya dibaca pendek ('azh-zhununa hunalika')."
+        }
+      ],
+      "33:66": [
+        {
+          match: "الرَّسُولَا",
+          law: "Gharib: Alif Sab'ah / Shifr Mustathil",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf La-nya tetap dibaca panjang 2 harakat ('ar-rasula'), jika dibaca washal La-nya dibaca pendek ('ar-rasula wa qalu')."
+        }
+      ],
+      "33:67": [
+        {
+          match: "السَّبِيلَا",
+          law: "Gharib: Alif Sab'ah / Shifr Mustathil",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf La-nya tetap dibaca panjang 2 harakat ('as-sabila'), jika dibaca washal La-nya dibaca pendek ('as-sabila rabbana')."
+        }
+      ],
+      "18:38": [
+        {
+          match: "لَّاكِنَّا",
+          law: "Gharib: Alif Sab'ah / Shifr Mustathil",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf Na-nya tetap dibaca panjang 2 harakat ('lakinna'), jika dibaca washal Na-nya dibaca pendek ('lakinna huwallahu')."
+        }
+      ],
+      "76:15": [
+        {
+          match: "قَوَارِيرَا",
+          law: "Gharib: Alif Sab'ah (Qawarira Ayat 15)",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf Ra-nya tetap dibaca panjang 2 harakat ('qawarira'), jika dibaca washal Ra-nya dibaca pendek ('qawarira qawarira')."
+        }
+      ],
+      "76:16": [
+        {
+          match: "قَوَارِيرَا",
+          law: "Gharib: Shifr Mustadir (Qawarira Ayat 16)",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf Ra-nya dibaca sukun ('qawarir'), jika dibaca washal Ra-nya dibaca pendek ('qawarira min fidhdhah')."
+        }
+      ],
+      "76:4": [
+        {
+          match: "سَلَاسِلَا",
+          law: "Gharib: Alif Sab'ah / Shifr Mustathil",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf La-nya boleh tetap dibaca panjang 2 harakat ('salasila') atau dibaca sukun ('salasil'), jika dibaca washal La-nya dibaca pendek ('salasila wa aghlala')."
+        }
+      ],
+      "38:70": [
+        {
+          match: "أَنَا",
+          law: "Gharib: Hukum Alif pada Lafadz Ana",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf Na-nya tetap dibaca panjang 2 harakat ('anaa'), jika dibaca washal Na-nya dibaca pendek ('ana nadzirun')."
+        }
+      ],
+      "43:81": [
+        {
+          match: "فَأَنَا",
+          law: "Gharib: Hukum Alif pada Lafadz Fa'ana",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf Na-nya tetap dibaca panjang 2 harakat ('fa'anaa'), jika dibaca washal Na-nya dibaca pendek ('fa'ana awwalul')."
+        }
+      ],
+      "23:52": [
+        {
+          match: "وَأَنَا",
+          law: "Gharib: Hukum Alif pada Lafadz Wa Ana",
+          category: "Gharib: Hukum Alif",
+          reason: "Jika dibaca waqaf Na-nya tetap dibaca panjang 2 harakat ('wa anaa'), jika dibaca washal Na-nya dibaca pendek ('wa ana rabbukum')."
+        }
+      ],
+
+      // --- E. HUKUM ALIF: Na didahului Alif / Hamzah tetap dibaca panjang ---
+      "25:49": [
+        {
+          match: "وَأَنَاسِيَّ",
+          law: "Gharib: Na Didahului Alif Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Alif",
+          reason: "Huruf Nun berharakat fathah diikuti alif pada kata 'wa anasiyya' (Na-nya) tetap dibaca panjang 2 harakat (berbeda dengan kata 'ana')."
+        }
+      ],
+      "31:15": [
+        {
+          match: "أَنَابَ",
+          law: "Gharib: Na Didahului Alif Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Alif",
+          reason: "Huruf Nun berharakat fathah diikuti alif pada kata 'anaba' (Na-nya) tetap dibaca panjang 2 harakat."
+        }
+      ],
+      "39:17": [
+        {
+          match: "وَأَنَابُوا",
+          law: "Gharib: Na Didahului Alif Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Alif",
+          reason: "Huruf Nun berharakat fathah diikuti alif pada kata 'wa anabu' (Na-nya) tetap dibaca panjang 2 harakat."
+        }
+      ],
+      "10:7": [
+        {
+          match: "لِقَاءَنَا",
+          law: "Gharib: Na Didahului Hamzah Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Alif",
+          reason: "Huruf Na di akhir kata 'liqa'ana' dibaca panjang 2 harakat karena didahului huruf hamzah (bukan kata 'ana')."
+        }
+      ],
+      "43:38": [
+        {
+          match: "جَاءَنَا",
+          law: "Gharib: Na Didahului Hamzah Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Alif",
+          reason: "Huruf Na di akhir kata 'ja'ana' dibaca panjang 2 harakat karena didahului huruf hamzah."
+        }
+      ],
+      "26:74": [
+        {
+          match: "آبَاءَنَا",
+          law: "Gharib: Na Didahului Hamzah Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Alif",
+          reason: "Huruf Na di akhir kata 'aba'ana' dibaca panjang 2 harakat karena didahului huruf hamzah."
+        }
+      ],
+
+      // --- F. HUKUM ALIF: Alif didahului kasrah dianggap tidak ada ---
+      "18:25": [
+        {
+          match: "مِائَةٍ",
+          law: "Gharib: Alif Didahului Kasrah Dianggap Tidak Ada",
+          category: "Gharib: Hukum Alif",
+          reason: "Terdapat huruf alif setelah Mim kasrah pada lafadz 'mi'atin'; alif dianggap tidak ada sehingga Mim tetap dibaca pendek 1 harakat."
+        }
+      ],
+      "8:66": [
+        {
+          match: "مِّائَةٌ",
+          law: "Gharib: Alif Didahului Kasrah Dianggap Tidak Ada",
+          category: "Gharib: Hukum Alif",
+          reason: "Terdapat huruf alif setelah Mim kasrah pada lafadz 'mi'atun'; alif dianggap tidak ada sehingga Mim tetap dibaca pendek 1 harakat."
+        },
+        {
+          match: "مِائَتَيْنِ",
+          law: "Gharib: Alif Didahului Kasrah Dianggap Tidak Ada",
+          category: "Gharib: Hukum Alif",
+          reason: "Terdapat huruf alif setelah Mim kasrah pada lafadz 'mi'ataini'; alif dianggap tidak ada sehingga Mim tetap dibaca pendek 1 harakat."
+        }
+      ],
+      "39:69": [
+        {
+          match: "وَجِيءَ",
+          law: "Gharib: Alif Didahului Kasrah Dianggap Tidak Ada",
+          category: "Gharib: Hukum Alif",
+          reason: "Terdapat alif tambahan setelah Jim kasrah dan Ya sukun pada lafadz 'wa ji'a'; alif tersebut dianggap tidak ada."
+        }
+      ],
+      "89:23": [
+        {
+          match: "وَجِيءَ",
+          law: "Gharib: Alif Didahului Kasrah Dianggap Tidak Ada",
+          category: "Gharib: Hukum Alif",
+          reason: "Terdapat alif tambahan setelah Jim kasrah dan Ya sukun pada lafadz 'wa ji'a'; alif tersebut dianggap tidak ada."
+        }
+      ],
+
+      // --- G. HUKUM WAW ---
+      "17:5": [
+        {
+          match: "أُولَاهُمَا",
+          law: "Gharib: Waw Didahului Dhammah Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Waw",
+          reason: "Huruf Waw sukun setelah Hamzah dhammah pada kata 'ulahuma' (U-nya) tetap dibaca panjang 2 harakat."
+        }
+      ],
+      "7:39": [
+        {
+          match: "أُولَاهُمْ",
+          law: "Gharib: Waw Didahului Dhammah Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Waw",
+          reason: "Huruf Waw sukun setelah Hamzah dhammah pada kata 'ulahum' (U-nya) tetap dibaca panjang 2 harakat."
+        }
+      ],
+      "20:84": [
+        {
+          match: "أُولَاءِ",
+          law: "Gharib: Waw Didahului Dhammah Dibaca Pendek",
+          category: "Gharib: Hukum Waw",
+          reason: "Huruf Waw setelah Hamzah dhammah pada kata 'ula'i' dianggap tidak ada sehingga U-nya dibaca pendek 1 harakat."
+        }
+      ],
+      "46:14": [
+        {
+          match: "أُولَئِكَ",
+          law: "Gharib: Waw Didahului Dhammah Dibaca Pendek",
+          category: "Gharib: Hukum Waw",
+          reason: "Huruf Waw setelah Hamzah dhammah pada kata 'ula'ika' dianggap tidak ada sehingga U-nya dibaca pendek 1 harakat."
+        }
+      ],
+      "54:43": [
+        {
+          match: "أُولَئِكُمْ",
+          law: "Gharib: Waw Didahului Dhammah Dibaca Pendek",
+          category: "Gharib: Hukum Waw",
+          reason: "Huruf Waw setelah Hamzah dhammah pada kata 'ula'ikum' dianggap tidak ada sehingga U-nya dibaca pendek 1 harakat."
+        }
+      ],
+      "27:33": [
+        {
+          match: "أُولُو",
+          law: "Gharib: Waw Didahului Dhammah Dibaca Pendek",
+          category: "Gharib: Hukum Waw",
+          reason: "Huruf Waw pertama setelah Hamzah dhammah pada kata 'ulu' dianggap tidak ada sehingga U-nya dibaca pendek 1 harakat."
+        }
+      ],
+      "38:45": [
+        {
+          match: "أُولِي",
+          law: "Gharib: Waw Didahului Dhammah Dibaca Pendek",
+          category: "Gharib: Hukum Waw",
+          reason: "Huruf Waw setelah Hamzah dhammah pada kata 'uli' dianggap tidak ada sehingga U-nya dibaca pendek 1 harakat."
+        }
+      ],
+      "65:6": [
+        {
+          match: "أُولَاتِ",
+          law: "Gharib: Waw Didahului Dhammah Dibaca Pendek",
+          category: "Gharib: Hukum Waw",
+          reason: "Huruf Waw setelah Hamzah dhammah pada kata 'ulati' dianggap tidak ada sehingga U-nya dibaca pendek 1 harakat."
+        }
+      ],
+      "7:145": [
+        {
+          match: "سَأُورِيكُمْ",
+          law: "Gharib: Waw Didahului Dhammah Dibaca Pendek",
+          category: "Gharib: Hukum Waw",
+          reason: "Huruf Waw setelah Hamzah dhammah pada kata 'sa'urikum' dianggap tidak ada sehingga U-nya dibaca pendek 1 harakat."
+        }
+      ],
+
+      // --- H. HUKUM YA ---
+      "19:5": [
+        {
+          match: "وَرَائِي",
+          law: "Gharib: Ya Sukun Didahului Kasrah Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Ya",
+          reason: "Huruf Ya di akhir kata 'wa wara'i' (I-nya) tetap dibaca panjang 2 harakat."
+        }
+      ],
+      "65:4": [
+        {
+          match: "وَاللَّائِي",
+          law: "Gharib: Ya Sukun Didahului Kasrah Tetap Dibaca Panjang",
+          category: "Gharib: Hukum Ya",
+          reason: "Huruf Ya di akhir kata 'wal-la'i' (I-nya) tetap dibaca panjang 2 harakat."
+        }
+      ],
+      "23:46": [
+        {
+          match: "وَمَلَئِهِ",
+          law: "Gharib: Ya Sukun Didahului Kasrah Dibaca Pendek",
+          category: "Gharib: Hukum Ya",
+          reason: "Huruf Ya sebagai rumah hamzah pada kata 'wa mala'ihi' dianggap tidak ada sehingga I-nya dibaca pendek 1 harakat."
+        }
+      ],
+      "10:83": [
+        {
+          match: "وَمَلَئِهِمْ",
+          law: "Gharib: Ya Sukun Didahului Kasrah Dibaca Pendek",
+          category: "Gharib: Hukum Ya",
+          reason: "Huruf Ya sebagai rumah hamzah pada kata 'wa mala'ihim' dianggap tidak ada sehingga I-nya dibaca pendek 1 harakat."
+        }
+      ],
+      "3:144": [
+        {
+          match: "أَفَإِن",
+          law: "Gharib: Ya Sukun Didahului Kasrah Dibaca Pendek",
+          category: "Gharib: Hukum Ya",
+          reason: "Huruf Ya setelah Fa fathah pada kata 'afa'in' dianggap tidak ada sehingga dibaca pendek."
+        }
+      ],
+      "21:34": [
+        {
+          match: "أَفَإِن",
+          law: "Gharib: Ya Sukun Didahului Kasrah Dibaca Pendek",
+          category: "Gharib: Hukum Ya",
+          reason: "Huruf Ya setelah Fa fathah pada kata 'afa'in' dianggap tidak ada sehingga dibaca pendek."
+        }
+      ],
+      "6:34": [
+        {
+          match: "نَّبَإِي",
+          law: "Gharib: Ya Sukun Didahului Kasrah Dibaca Pendek",
+          category: "Gharib: Hukum Ya",
+          reason: "Huruf Ya setelah Hamzah kasrah pada kata 'naba'i' dianggap tidak ada sehingga I-nya dibaca pendek 1 harakat."
+        }
+      ],
+      "68:6": [
+        {
+          match: "بِأَيِّيكُمُ",
+          law: "Gharib: Ya Sukun Didahului Kasrah Dibaca Pendek",
+          category: "Gharib: Hukum Ya",
+          reason: "Terdapat dua huruf Ya pada kata 'bi'ayyikum'; Ya kedua dianggap tidak ada sehingga 'Yi'-nya tetap dibaca pendek 1 harakat."
+        }
+      ],
+      "51:47": [
+        {
+          match: "بِأَيْيدٍ",
+          law: "Gharib: Ya Didahului Sukun Dianggap Tidak Ada",
+          category: "Gharib: Hukum Ya",
+          reason: "Terdapat dua huruf Ya pada kata 'bi'aydin'; Ya kedua yang didahului sukun dianggap tidak ada."
+        }
+      ],
+      "27:36": [
+        {
+          match: "آتَانِيَ",
+          law: "Gharib: Ya yang Tidak Tertulis (Ya Idhafah)",
+          category: "Gharib: Hukum Ya",
+          reason: "Tulisannya tidak ada Ya besar; jika dibaca waqaf boleh ditambah Ya sukun ('atani') atau dibuang ('atan'). Jika washal wajib dibaca Ya berharakat fathah ('ataniyallahu')."
+        }
+      ],
+
+      // --- I. HAMZAH WASHAL ---
+      "29:41": [
+        {
+          match: "اتَّخَذَتْ",
+          law: "Gharib: Hamzah Washal Setelah Sukun/Waqaf",
+          category: "Gharib: Hamzah Washal",
+          reason: "Huruf sukun (baik sukun asli maupun waqaf seperti pada 'al-'ankabuti. Ittakhadzat') jika bertemu hamzah washal di awal kata berikutnya, maka hamzah washal dibaca berharakat kasrah ('ittakhadzat')."
+        }
+      ],
+      "49:11": [
+        {
+          match: "الِاسْمُ",
+          law: "Gharib: Naql / Hamzah Washal Setelah Lam Sukun",
+          category: "Gharib: Hamzah Washal",
+          reason: "Lam sukun bertemu hamzah washal pada kata 'bi'sal-ismu'; lam-nya dibaca kasrah karena bertemu hamzah washal sehingga dibaca 'bi'salismu'."
+        }
+      ],
+      "3:1": [
+        {
+          match: "الم",
+          law: "Gharib: Mim Sukun Bertemu Hamzah Washal (Ayat 1–2)",
+          category: "Gharib: Hamzah Washal",
+          reason: "Jika dibaca washal dengan ayat 2 ('Alif Lam Mimallahu'), Mim-nya dibaca fathah dan mad sebelumnya boleh dibaca 2 harakat atau 6 harakat."
+        }
+      ],
+      "3:2": [
+        {
+          match: "اللَّهُ",
+          law: "Gharib: Hamzah Washal Setelah Mim Sukun (Ayat 1–2)",
+          category: "Gharib: Hamzah Washal",
+          reason: "Jika diwashalkan dari ayat 1 ('الم الله'), huruf 'I' pada hamzah washal tidak dibaca dan huruf Mim pada ayat 1 diberi harakat fathah."
+        }
+      ],
+      "12:8": [
+        {
+          match: "مُّبِينٍ",
+          law: "Gharib: Tanwin Bertemu Hamzah Washal (Ayat 8–9)",
+          category: "Gharib: Hamzah Washal",
+          reason: "Jika dibaca washal dengan ayat 9 ('mubinin uqtulu'), tanwin bertemu hamzah washal sehingga nun tanwinnya dibaca kasrah ('mubininiqtulu')."
+        }
+      ],
+      "112:1": [
+        {
+          match: "أَحَدٌ",
+          law: "Gharib: Tanwin Bertemu Hamzah Washal (Ayat 1–2)",
+          category: "Gharib: Hamzah Washal",
+          reason: "Jika dibaca washal dengan ayat 2 ('ahadun Allahu'), tanwin bertemu hamzah washal sehingga nun tanwinnya dibaca kasrah ('ahadunillahu')."
+        }
+      ],
+      "39:29": [
+        {
+          match: "مَثَلًا",
+          law: "Gharib: Tanwin Fathatain Bertemu Hamzah Washal",
+          category: "Gharib: Hamzah Washal",
+          reason: "Jika dibaca washal dengan 'al-hamdu lillahi', harakat sebelum nun kecil selalu dibaca pendek (fathatain beralif tidak dibaca mad) dan nun tanwin dibaca kasrah ('matsalanil-hamdu')."
+        }
+      ],
+      "46:4": [
+        {
+          match: "ائْتُونِي",
+          law: "Gharib: Hamzah Washal Bertemu Hamzah Sukun",
+          category: "Gharib: Hamzah Washal",
+          reason: "Jika memulai bacaan dari kata ini (ibtida'), hamzah washal dibaca kasrah dan hamzah kedua yang sukun diganti huruf mad Ya sukun sehingga dibaca 'i'tuni' (dibaca panjang 'ituni')."
+        }
+      ],
+
+      // --- J. HURUF DAN HARAKAT KHUSUS (Isymam, Tashil, Imalah, Saktah, Shad/Sin, dll) ---
+      "12:11": [
+        {
+          match: "تَأْمَنَّا",
+          law: "Gharib: Isymam / Ikhtilas",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Boleh dibaca Isymam (mencampurkan dhammah pada sukun dengan memonyongkan bibir di tengah ghunnah) dan boleh dibaca Ikhtilas (membaca harakat dengan samar dan cepat hingga suaranya tinggal 2/3 harakat)."
+        }
+      ],
+      "41:44": [
+        {
+          match: "أَأَعْجَمِيٌّ",
+          law: "Gharib: Harus Tashil",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Hamzah kedua pada kata 'a'ajamiyyun' harus dibaca tashil (membaca ringan/samar antara bunyi hamzah dan alif)."
+        }
+      ],
+      "10:51": [
+        {
+          match: "آلْآنَ",
+          law: "Gharib: Boleh Tashil atau Ibdal",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Hamzah istifham bertemu hamzah washal pada lafadz 'al'ana' boleh dibaca Tashil (meringankan hamzah kedua) dan boleh dibaca Ibdal (memanjangkan mad 6 harakat)."
+        }
+      ],
+      "10:91": [
+        {
+          match: "آلْآنَ",
+          law: "Gharib: Boleh Tashil atau Ibdal",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Hamzah istifham bertemu hamzah washal pada lafadz 'al'ana' boleh dibaca Tashil dan boleh dibaca Ibdal (mad lazim 6 harakat)."
+        }
+      ],
+      "10:59": [
+        {
+          match: "آللَّهُ",
+          law: "Gharib: Boleh Tashil atau Ibdal",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Pada lafadz 'allahu' (hamzah pertanyaan), boleh dibaca Tashil dan boleh dibaca Ibdal (panjang 6 harakat)."
+        }
+      ],
+      "27:59": [
+        {
+          match: "آللَّهُ",
+          law: "Gharib: Boleh Tashil atau Ibdal",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Pada lafadz 'allahu' (hamzah pertanyaan), boleh dibaca Tashil dan boleh dibaca Ibdal (panjang 6 harakat)."
+        }
+      ],
+      "6:144": [
+        {
+          match: "آلذَّكَرَيْنِ",
+          law: "Gharib: Boleh Tashil atau Ibdal",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Pada lafadz 'adz-dzakaraini', boleh dibaca Tashil dan boleh dibaca Ibdal (panjang 6 harakat)."
+        }
+      ],
+      "11:41": [
+        {
+          match: "مَجْرَاهَا",
+          law: "Gharib: Imalah",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Ra-nya harus dibaca imalah (mencondongkan bunyi fathah/alif mendekati kasrah/Ya sehingga dibaca 'majreha')."
+        }
+      ],
+      "18:1": [
+        {
+          match: "عِوَجًا",
+          law: "Gharib: Saktah Wajib",
+          category: "Gharib: Saktah",
+          reason: "Harus dibaca saktah (berhenti sejenak sekadar satu alif / 2 harakat tanpa bernapas) saat diwashalkan dengan ayat ke-2 ('qayyiman')."
+        }
+      ],
+      "36:52": [
+        {
+          match: "مَّرْقَدِنَا",
+          law: "Gharib: Saktah Wajib",
+          category: "Gharib: Saktah",
+          reason: "Harus dibaca saktah (berhenti sejenak sekadar satu alif tanpa bernapas) antara 'marqadina' dan 'hadza'."
+        }
+      ],
+      "75:27": [
+        {
+          match: "مَنْ",
+          law: "Gharib: Saktah Wajib",
+          category: "Gharib: Saktah",
+          reason: "Harus dibaca saktah (berhenti sejenak sekadar satu alif tanpa bernapas) antara 'man' dan 'raqin' sehingga Nun tidak diidghamkan ke Ra."
+        }
+      ],
+      "83:14": [
+        {
+          match: "بَلْ",
+          law: "Gharib: Saktah Wajib",
+          category: "Gharib: Saktah",
+          reason: "Harus dibaca saktah (berhenti sejenak sekadar satu alif tanpa bernapas) antara 'bal' dan 'rana' sehingga Lam tidak diidghamkan ke Ra."
+        }
+      ],
+      "8:75": [
+        {
+          match: "عَلِيمٌ",
+          law: "Gharib: Boleh Saktah / Washal Iqlab / Waqaf",
+          category: "Gharib: Saktah Jaiz",
+          reason: "Akhir QS. Al-Anfal bertemu awal QS. At-Taubah ('alimun. Bara'atun): boleh dibaca waqaf, boleh dibaca saktah tanpa napas, dan boleh dibaca washal (iqlab)."
+        }
+      ],
+      "69:28": [
+        {
+          match: "مَالِيَهْ",
+          law: "Gharib: Boleh Saktah (Idzhar) atau Idgham",
+          category: "Gharib: Saktah Jaiz",
+          reason: "Jika dibaca washal dengan ayat 29 ('maliyah halaka'), Ha sukun boleh dibaca idzhar dengan saktah dan boleh dibaca idgham mutamatsilain."
+        }
+      ],
+      "30:54": [
+        {
+          match: "ضَعْفٍ",
+          law: "Gharib: Dhad Boleh Fathah atau Dhammah",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Huruf Dhad pada kata 'dha'fin / dha'fan' boleh dibaca fathah ('dha'f') dan boleh dibaca dhammah ('dhu'f')."
+        },
+        {
+          match: "ضَعْفًا",
+          law: "Gharib: Dhad Boleh Fathah atau Dhammah",
+          category: "Gharib: Huruf & Harakat",
+          reason: "Huruf Dhad pada kata 'dha'fan' boleh dibaca fathah ('dha'fan') dan boleh dibaca dhammah ('dhu'fan')."
+        }
+      ],
+      "2:245": [
+        {
+          match: "وَيَبْصُطُ",
+          law: "Gharib: Shad Bertanda Sin Kecil (Harus Dibaca Sin)",
+          category: "Gharib: Shad & Sin",
+          reason: "Di bawah/atas Shad ada tanda Sin kecil; huruf Shad harus dibaca Sin ('wa yabsuthu')."
+        }
+      ],
+      "7:69": [
+        {
+          match: "بَصْطَةً",
+          law: "Gharib: Shad Bertanda Sin Kecil (Harus Dibaca Sin)",
+          category: "Gharib: Shad & Sin",
+          reason: "Di bawah/atas Shad ada tanda Sin kecil; huruf Shad harus dibaca Sin ('basthatan')."
+        }
+      ],
+      "52:37": [
+        {
+          match: "الْمُصَيْطِرُونَ",
+          law: "Gharib: Shad Bertanda Sin Kecil (Boleh Shad atau Sin)",
+          category: "Gharib: Shad & Sin",
+          reason: "Di atas/bawah Shad ada tanda Sin kecil; huruf Shad boleh tetap dibaca Shad ('al-mushaithirun') dan boleh dibaca Sin ('al-musaithirun')."
+        }
+      ],
+      "88:22": [
+        {
+          match: "بِمُصَيْطِرٍ",
+          law: "Gharib: Tetap Dibaca Shad",
+          category: "Gharib: Shad & Sin",
+          reason: "Huruf Shad harus tetap dibaca Shad ('bimushaithirin'), tidak dibaca Sin."
+        }
+      ],
+      "25:69": [
+        {
+          match: "فِيهِ",
+          law: "Gharib: Kalimah Khusus (Hi Dibaca Panjang)",
+          category: "Gharib: Kalimah Khusus",
+          reason: "Lafadz 'fihi' pada ayat ini ('fihi muhana'), Hi-nya dibaca panjang 2 harakat (Mad Shilah). Di seluruh Al-Qur'an hanya ada satu di ayat ini."
+        }
+      ],
+      "41:29": [
+        {
+          match: "الَّذَيْنِ",
+          law: "Gharib: Kalimah Khusus (Dzal Dibaca Fathah)",
+          category: "Gharib: Kalimah Khusus",
+          reason: "Pada lafadz 'arinal-ladzaina', huruf Dzal dibaca fathah ('ladzaina' — bentuk mutsanna/dua golongan), bukan kasrah ('ladzina')."
+        }
+      ],
+      "16:76": [
+        {
+          match: "كَلٌّ",
+          law: "Gharib: Kalimah Khusus (Kaf Dibaca Fathah)",
+          category: "Gharib: Kalimah Khusus",
+          reason: "Pada lafadz 'wa huwa kallun', huruf Kaf dibaca fathah ('kallun' = beban/tanggungan), bukan dhammah ('kullun')."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. DATABASE 15 AYAT SAJDAH
+    // =========================================================================
+    const AYAT_SAJDAH = new Set([
+      "7:206", "13:15", "16:50", "17:109", "19:58",
+      "22:18", "22:77", "25:60", "27:26", "32:15",
+      "38:24", "41:38", "53:62", "84:21", "96:19"
+    ]);
+
+    // =========================================================================
+    // 3. UTILITAS HURUF ARAB & NORMALISASI RASM UTSMANI
+    // =========================================================================
+    const H_FATHAH = "\u064E";
+    const H_DAMMAH = "\u064F";
+    const H_KASRAH = "\u0650";
+    const H_FATHATAN = "\u064B";
+    const H_DAMMATAN = "\u064C";
+    const H_KASRATAN = "\u064D";
+    const H_SHADDA = "\u0651";
+    const H_SUKUN = "\u0652";
+    const H_JAZM = "\u06E1";
+    const H_DAGGER_ALIF = "\u0670";
+
+    const DIACRITICS_REGEX = /[\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+
+    const HALQI_LETTERS = new Set(["ء", "أ", "إ", "آ", "ه", "ع", "ح", "غ", "خ"]);
+    const YARMALUN_GHUNNAH = new Set(["ي", "ن", "م", "و"]);
+    const YARMALUN_BILA = new Set(["ل", "ر"]);
+    const IKHFA_LETTERS = new Set(["ت", "ث", "ج", "د", "ذ", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ف", "ق", "ك"]);
+    const QALQALAH_LETTERS = new Set(["ق", "ط", "ب", "ج", "د"]);
+    const ISTILA_LETTERS = new Set(["خ", "ص", "ض", "غ", "ط", "ق", "ظ"]);
+    const QAMARIYAH_LETTERS = new Set(["ا", "أ", "إ", "آ", "ء", "ب", "غ", "ح", "ج", "ك", "و", "خ", "ف", "ع", "ق", "ي", "م", "ه"]);
+    const SYAMSIYAH_LETTERS = new Set(["ت", "ث", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ل", "ن"]);
+
+    function stripDiacritics(str) {
+      return str
+        .replace(DIACRITICS_REGEX, "")
+        .replace(/ٱ/g, "ا")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي");
+    }
+
+    function stripDiacriticsStrict(str) {
+      return str.replace(DIACRITICS_REGEX, "").replace(/ٱ/g, "ا");
+    }
+
+    function hasSukun(diac) {
+      return diac.includes(H_SUKUN) || diac.includes(H_JAZM);
+    }
+
+    function hasVowel(diac) {
+      return (
+        diac.includes(H_FATHAH) ||
+        diac.includes(H_DAMMAH) ||
+        diac.includes(H_KASRAH) ||
+        diac.includes(H_FATHATAN) ||
+        diac.includes(H_DAMMATAN) ||
+        diac.includes(H_KASRATAN) ||
+        diac.includes(H_DAGGER_ALIF)
+      );
+    }
+
+    function hasTanwin(diac) {
+      return diac.includes(H_FATHATAN) || diac.includes(H_DAMMATAN) || diac.includes(H_KASRATAN);
+    }
+
+    function tokenizeArabicWord(word) {
+      const cleanWord = word.replace(/[\u06D6-\u06DC\u06DF-\u06E0\u06E2-\u06E4\u06E7-\u06E8\u06EA-\u06ED\u06DE\u06E9]/g, "");
+      const units = [];
+      for (let i = 0; i < cleanWord.length; i++) {
+        const ch = cleanWord[i];
+        const code = ch.charCodeAt(0);
+        const isMark =
+          (code >= 0x064b && code <= 0x065f) ||
+          code === 0x0670 ||
+          code === 0x06e1 ||
+          code === 0x06e5 ||
+          code === 0x06e6;
+
+        if (isMark) {
+          if (units.length > 0) {
+            units[units.length - 1].diac += ch;
+          }
+        } else {
+          units.push({ char: ch, diac: "" });
+        }
+      }
+      return units;
+    }
+
+    function getFirstConsonant(word) {
+      const units = tokenizeArabicWord(word);
+      for (let u of units) {
+        if (u.char === "ٱ" || (u.char === "ا" && u.diac === "")) continue;
+        return u;
+      }
+      return units[0] || null;
+    }
+
+    function prevWordEndsWithNunSukunOrTanwin(prevWord) {
+      if (!prevWord) return false;
+      const pUnits = tokenizeArabicWord(prevWord);
+      if (pUnits.length === 0) return false;
+      const lastU = pUnits[pUnits.length - 1];
+      const beforeLastU = pUnits.length >= 2 ? pUnits[pUnits.length - 2] : null;
+
+      if (lastU.char === "ن" && !hasVowel(lastU.diac) && !lastU.diac.includes(H_SHADDA)) {
+        return true;
+      }
+      if (hasTanwin(lastU.diac)) {
+        return true;
+      }
+      if ((lastU.char === "ا" || lastU.char === "ى") && beforeLastU && hasTanwin(beforeLastU.diac)) {
+        return true;
+      }
+      return false;
+    }
+
+    function isLafadzAllah(plainStrict) {
+      return plainStrict === "الله" || plainStrict === "لله" || plainStrict === "بالله" || plainStrict === "والله" || plainStrict === "فالله" || plainStrict === "اللهم";
+    }
+
+    // =========================================================================
+    // 4. MESIN ANALISIS MULTI-HUKUM (13 MATERI TAJWID + GHARIB)
+    // =========================================================================
+    function analyzeVerseWords(surahNum, ayahNum, verseText) {
+      const key = `${surahNum}:${ayahNum}`;
+      const rawTokens = verseText
+        .split(/\s+/)
+        .map(w => w.trim())
+        .filter(w => w && !/^[\u0660-\u06690-9\u06DD\u06D6-\u06ED\u06DE\u06E9]+$/.test(w));
+
+      const results = [];
+
+      for (let wIdx = 0; wIdx < rawTokens.length; wIdx++) {
+        const word = rawTokens[wIdx];
+        const prevWord = wIdx > 0 ? rawTokens[wIdx - 1] : null;
+        const nextWord = wIdx + 1 < rawTokens.length ? rawTokens[wIdx + 1] : null;
+        const plainStrict = stripDiacriticsStrict(word);
+        const plainNorm = stripDiacritics(word);
+        const units = tokenizeArabicWord(word);
+        const lawsFound = [];
+
+        const addRule = (law, category, reason, isGharib = false) => {
+          const exists = lawsFound.some(item => item.law === law && item.reason === reason);
+          if (!exists) {
+            lawsFound.push({ law, category, reason, isGharib });
+          }
+        };
+
+        // -------------------------------------------------------------------
+        // A. CEK DATABASE GHARIB PADA LAFADZ INI (Pencocokan Cerdas Utsmani)
+        // -------------------------------------------------------------------
+        if (GHARIB_DB[key]) {
+          for (const gItem of GHARIB_DB[key]) {
+            const matchNorm = stripDiacritics(gItem.match);
+            if (
+              word.includes(gItem.match) ||
+              plainNorm === matchNorm ||
+              (matchNorm.length >= 3 && plainNorm.includes(matchNorm))
+            ) {
+              addRule(gItem.law, gItem.category, gItem.reason, true);
+            }
+          }
+        }
+
+        // -------------------------------------------------------------------
+        // B. MATERI 11: LAM JALALAH (لَفْظُ الْجَلَالَةِ - الله)
+        // -------------------------------------------------------------------
+        if (isLafadzAllah(plainStrict)) {
+          let prevDiac = "";
+          const lamIdx = units.findIndex((u, idx) => u.char === "ل" && units[idx + 1]?.char === "ل" && units[idx + 2]?.char === "ه");
+          if (lamIdx > 0) {
+            for (let k = lamIdx - 1; k >= 0; k--) {
+              if (hasVowel(units[k].diac)) {
+                prevDiac = units[k].diac;
+                break;
+              }
+            }
+          }
+          if (!prevDiac && prevWord) {
+            const prevUnits = tokenizeArabicWord(prevWord);
+            for (let k = prevUnits.length - 1; k >= 0; k--) {
+              if (hasVowel(prevUnits[k].diac)) {
+                prevDiac = prevUnits[k].diac;
+                break;
+              }
+            }
+          }
+
+          if (prevDiac.includes(H_KASRAH) || prevDiac.includes(H_KASRATAN) || plainStrict.startsWith("لل") || plainStrict.startsWith("وبالل")) {
+            addRule(
+              "Lam Jalalah Tarqiq (Tipis)",
+              "Materi 11: Lam Jalalah",
+              "Lafadz Jalalah (اللّٰه) didahului huruf berharakat kasrah sehingga huruf lam dibaca tipis."
+            );
+          } else {
+            addRule(
+              "Lam Jalalah Tafkhim (Tebal)",
+              "Materi 11: Lam Jalalah",
+              "Lafadz Jalalah (اللّٰه) berada di awal kalimat atau didahului harakat fathah/dhammah sehingga dibaca tebal."
+            );
+          }
+        }
+
+        // -------------------------------------------------------------------
+        // C. MATERI 6: HUKUM AL TA'RIF (ال) — QAMARIYAH & SYAMSIYAH
+        // -------------------------------------------------------------------
+        if (!isLafadzAllah(plainStrict)) {
+          for (let i = 0; i < units.length - 2; i++) {
+            const u0 = units[i];
+            const u1 = units[i + 1];
+            const u2 = units[i + 2];
+            if ((u0.char === "ا" || u0.char === "ٱ") && u1.char === "ل" && !hasVowel(u1.diac)) {
+              if (u2.diac.includes(H_SHADDA) && SYAMSIYAH_LETTERS.has(u2.char)) {
+                addRule(
+                  "Alif Lam Syamsiyah (Idgham Syamsi)",
+                  "Materi 6: Al Ta'rif",
+                  `Alif lam (ال) bertemu huruf syamsiyah '${u2.char}' bertasydid sehingga bunyi lam dileburkan ke huruf '${u2.char}'.`
+                );
+              } else if (hasSukun(u1.diac) && QAMARIYAH_LETTERS.has(u2.char)) {
+                addRule(
+                  "Alif Lam Qamariyah (Idzhar Qamari)",
+                  "Materi 6: Al Ta'rif",
+                  `Alif lam (ال) bertanda sukun bertemu huruf qamariyah '${u2.char}' sehingga huruf lam dibaca jelas.`
+                );
+              }
+            }
+          }
+        }
+
+        // -------------------------------------------------------------------
+        // D. PEMINDAIAN PER HURUF DALAM SATU LAFADZ (MATERI 1 - 13)
+        // -------------------------------------------------------------------
+        for (let i = 0; i < units.length; i++) {
+          const curr = units[i];
+          const next = i + 1 < units.length ? units[i + 1] : null;
+          const prev = i > 0 ? units[i - 1] : null;
+
+          // 1. MATERI 4: GHUNNAH MUSYADDADAH (نّ atau مّ MURNI)
+          if ((curr.char === "ن" || curr.char === "م") && curr.diac.includes(H_SHADDA)) {
+            const isPrecededByNunSukunSameWord =
+              prev && prev.char === "ن" && !hasVowel(prev.diac) && !prev.diac.includes(H_SHADDA);
+
+            const isFirstConsonantOfWord =
+              i === 0 || (i === 1 && (units[0].char === "ٱ" || (units[0].char === "ا" && units[0].diac === "")));
+
+            const isPrecededByNunOrTanwinPrevWord =
+              isFirstConsonantOfWord && prevWordEndsWithNunSukunOrTanwin(prevWord);
+
+            const isPrecededByMimOrBaSukunSameWord =
+              prev && (prev.char === "م" || prev.char === "ب") && !hasVowel(prev.diac) && !prev.diac.includes(H_SHADDA);
+
+            const prevEndsWithMimOrBaSukun = (() => {
+              if (!isFirstConsonantOfWord || !prevWord) return false;
+              const pUnits = tokenizeArabicWord(prevWord);
+              const lastU = pUnits[pUnits.length - 1];
+              return lastU && (lastU.char === "م" || lastU.char === "ب") && !hasVowel(lastU.diac) && !lastU.diac.includes(H_SHADDA);
+            })();
+
+            const isResultOfIdgham =
+              isPrecededByNunSukunSameWord ||
+              isPrecededByNunOrTanwinPrevWord ||
+              isPrecededByMimOrBaSukunSameWord ||
+              prevEndsWithMimOrBaSukun;
+
+            if (!isResultOfIdgham) {
+              addRule(
+                "Ghunnah Musyaddadah",
+                "Materi 4: Ghunnah Musyaddadah",
+                `Terdapat huruf '${curr.char}' bertasydid murni (bukan akibat pertemuan nun sukun/tanwin) sehingga wajib dibaca mendengung sempurna selama 2 harakat.`
+              );
+            }
+          }
+
+          // 2. MATERI 1 & 2: HUKUM NUN SUKUN (نْ) & IDZHAR MUTHLAQ
+          const isNunSukunUtsmani =
+            curr.char === "ن" &&
+            !hasVowel(curr.diac) &&
+            !curr.diac.includes(H_SHADDA);
+
+          if (isNunSukunUtsmani) {
+            let targetUnit = next;
+            let acrossWord = false;
+            if (!targetUnit && nextWord) {
+              targetUnit = getFirstConsonant(nextWord);
+              acrossWord = true;
+            }
+
+            if (targetUnit) {
+              const tChar = targetUnit.char;
+              if (!acrossWord && (tChar === "ي" || tChar === "و")) {
+                addRule(
+                  "Idzhar Muthlaq",
+                  "Materi 2: Idzhar Muthlaq",
+                  `Nun sukun bertemu huruf '${tChar}' dalam satu kata sehingga wajib dibaca jelas tanpa dengung.`
+                );
+              } else if (HALQI_LETTERS.has(tChar)) {
+                addRule(
+                  "Idzhar Halqi",
+                  "Materi 1: Hukum Nun Sukun & Tanwin",
+                  `Nun sukun bertemu huruf halqi '${tChar}' sehingga dibaca jelas dan terang tanpa dengung.`
+                );
+              } else if (tChar === "ب") {
+                addRule(
+                  "Iqlab",
+                  "Materi 1: Hukum Nun Sukun & Tanwin",
+                  "Nun sukun bertemu huruf ba' (ب) sehingga bunyi nun diubah menjadi mim disertai dengung 2 harakat."
+                );
+              } else if (YARMALUN_GHUNNAH.has(tChar)) {
+                const catatanUtsmani = (tChar === "ن" || tChar === "م")
+                  ? ` (dalam Rasm Utsmani nun sukun ditulis tanpa tanda sukun dan huruf '${tChar}' diberi tanda tasydid sebagai tanda idgham kamil)`
+                  : "";
+                addRule(
+                  "Idgham Bighunnah",
+                  "Materi 1: Hukum Nun Sukun & Tanwin",
+                  `Nun sukun bertemu huruf '${tChar}' sehingga bunyi nun dileburkan disertai dengung 2 harakat${catatanUtsmani}.`
+                );
+              } else if (YARMALUN_BILA.has(tChar)) {
+                if (!(key === "75:27" && plainStrict === "من")) {
+                  addRule(
+                    "Idgham Bilaghunnah",
+                    "Materi 1: Hukum Nun Sukun & Tanwin",
+                    `Nun sukun bertemu huruf '${tChar}' bertasydid sehingga dileburkan sepenuhnya tanpa dengung.`
+                  );
+                }
+              } else if (IKHFA_LETTERS.has(tChar)) {
+                addRule(
+                  "Ikhfa' Haqiqi",
+                  "Materi 1: Hukum Nun Sukun & Tanwin",
+                  `Nun sukun bertemu huruf ikhfa' '${tChar}' sehingga dibaca samar disertai dengung 2 harakat.`
+                );
+              }
+            }
+          }
+
+          const isEndTanwin =
+            hasTanwin(curr.diac) &&
+            (i === units.length - 1 || (i === units.length - 2 && (units[i + 1].char === "ا" || units[i + 1].char === "ى")));
+
+          if (isEndTanwin && nextWord) {
+            const targetUnit = getFirstConsonant(nextWord);
+            if (targetUnit) {
+              const tChar = targetUnit.char;
+              if (HALQI_LETTERS.has(tChar)) {
+                addRule(
+                  "Idzhar Halqi (Tanwin)",
+                  "Materi 1: Hukum Nun Sukun & Tanwin",
+                  `Tanwin bertemu huruf halqi '${tChar}' pada kata berikutnya sehingga dibaca jelas tanpa dengung.`
+                );
+              } else if (tChar === "ب") {
+                addRule(
+                  "Iqlab (Tanwin)",
+                  "Materi 1: Hukum Nun Sukun & Tanwin",
+                  "Tanwin bertemu huruf ba' (ب) sehingga bunyi tanwin diubah menjadi mim disertai dengung."
+                );
+              } else if (YARMALUN_GHUNNAH.has(tChar)) {
+                addRule(
+                  "Idgham Bighunnah (Tanwin)",
+                  "Materi 1: Hukum Nun Sukun & Tanwin",
+                  `Tanwin bertemu huruf '${tChar}' sehingga dileburkan disertai dengung 2 harakat.`
+                );
+              } else if (YARMALUN_BILA.has(tChar)) {
+                addRule(
+                  "Idgham Bilaghunnah (Tanwin)",
+                  "Materi 1: Hukum Nun Sukun & Tanwin",
+                  `Tanwin bertemu huruf '${tChar}' bertasydid sehingga dileburkan sepenuhnya tanpa dengung.`
+                );
+              } else if (IKHFA_LETTERS.has(tChar)) {
+                addRule(
+                  "Ikhfa' Haqiqi (Tanwin)",
+                  "Materi 1: Hukum Nun Sukun & Tanwin",
+                  `Tanwin bertemu huruf ikhfa' '${tChar}' sehingga dibaca samar disertai dengung 2 harakat.`
+                );
+              }
+            }
+          }
+
+          // 3. MATERI 3: HUKUM MIM SUKUN (مْ)
+          const isMimSukun = curr.char === "م" && !hasVowel(curr.diac) && !curr.diac.includes(H_SHADDA);
+          if (isMimSukun) {
+            let targetUnit = next;
+            if (!targetUnit && nextWord) {
+              targetUnit = getFirstConsonant(nextWord);
+            }
+            if (targetUnit) {
+              if (targetUnit.char === "م") {
+                addRule(
+                  "Idgham Mitsli (Idgham Mimi)",
+                  "Materi 3: Hukum Mim Sukun",
+                  "Mim sukun bertemu huruf mim (م) bertasydid sehingga dileburkan menjadi satu disertai dengung 2 harakat."
+                );
+              } else if (targetUnit.char === "ب") {
+                addRule(
+                  "Ikhfa' Syafawi",
+                  "Materi 3: Hukum Mim Sukun",
+                  "Mim sukun bertemu huruf ba' (ب) sehingga bunyi mim dibaca samar di bibir disertai dengung 2 harakat."
+                );
+              } else {
+                addRule(
+                  "Idzhar Syafawi",
+                  "Materi 3: Hukum Mim Sukun",
+                  `Mim sukun bertemu huruf '${targetUnit.char}' (selain mim dan ba') sehingga dibaca jelas di bibir tanpa dengung.`
+                );
+              }
+            }
+          }
+
+          // 4. MATERI 5: IDGHAM MUTAMATSILAIN, MUTAJANISAIN, MUTAQARIBAIN
+          let nextCons = next;
+          if (!nextCons && nextWord) nextCons = getFirstConsonant(nextWord);
+
+          if (nextCons && !hasVowel(curr.diac) && !curr.diac.includes(H_SHADDA) && nextCons.diac.includes(H_SHADDA)) {
+            const c1 = curr.char;
+            const c2 = nextCons.char;
+
+            if (!isLafadzAllah(plainStrict)) {
+              if (c1 === c2 && c1 !== "م" && c1 !== "ن" && c1 !== "و" && c1 !== "ي") {
+                addRule(
+                  "Idgham Mutamatsilain",
+                  "Materi 5: Idgham",
+                  `Huruf '${c1}' sukun bertemu huruf '${c2}' yang sama makhraj dan sifatnya sehingga dileburkan menjadi satu huruf bertasydid.`
+                );
+              }
+
+              const mutajanisainPairs = new Set(["ت-د", "د-ت", "ت-ط", "ط-ت", "ث-ذ", "ذ-ظ", "ب-م"]);
+              if (mutajanisainPairs.has(`${c1}-${c2}`)) {
+                const catatanKhusus = c1 === "ط" && c2 === "ت"
+                  ? " (Idgham Naqish: sifat ithbaq pada huruf ط tetap tampak)"
+                  : "";
+                addRule(
+                  "Idgham Mutajanisain",
+                  "Materi 5: Idgham",
+                  `Huruf '${c1}' sukun bertemu huruf '${c2}' yang sama makhrajnya namun berbeda sifatnya sehingga dileburkan${catatanKhusus}.`
+                );
+              }
+
+              if ((c1 === "ل" && c2 === "ر" && hasSukun(curr.diac)) || (c1 === "ق" && c2 === "ك")) {
+                addRule(
+                  "Idgham Mutaqaribain",
+                  "Materi 5: Idgham",
+                  `Huruf sukun '${c1}' bertemu huruf '${c2}' bertasydid yang berdekatan makhraj dan sifatnya sehingga dileburkan.`
+                );
+              }
+            }
+          }
+
+          // 5. MATERI 7: QALQALAH (ق ط ب ج د)
+          if (QALQALAH_LETTERS.has(curr.char)) {
+            const isMidSukun = hasSukun(curr.diac) && i < units.length - 1;
+            const isEndWord = i === units.length - 1 && wIdx === rawTokens.length - 1;
+            if (isMidSukun) {
+              addRule(
+                "Qalqalah Sughra",
+                "Materi 7: Qalqalah",
+                `Huruf qalqalah '${curr.char}' bertanda sukun asli di tengah kata sehingga dipantulkan dengan pantulan ringan.`
+              );
+            } else if (isEndWord) {
+              const isKubraBesar = curr.diac.includes(H_SHADDA);
+              addRule(
+                isKubraBesar ? "Qalqalah Kubra (Akbar)" : "Qalqalah Kubra",
+                "Materi 7: Qalqalah",
+                `Huruf qalqalah '${curr.char}' berada di akhir ayat (waqaf) sehingga dibaca sukun dan dipantulkan dengan pantulan kuat.`
+              );
+            }
+          }
+
+          // 6. MATERI 8: HURUF ISTI'LA' (خ ص ض غ ط ق ظ)
+          if (ISTILA_LETTERS.has(curr.char)) {
+            addRule(
+              `Huruf Isti'la' (${curr.char}) — Tafkhim`,
+              "Materi 8: Huruf Isti'la'",
+              `Huruf '${curr.char}' termasuk 7 huruf isti'la' sehingga selalu dibaca tebal (tafkhim).`
+            );
+          }
+
+          // 7. MATERI 10: HUKUM RA (ر) — TAFKHIM & TARQIQ
+          if (curr.char === "ر") {
+            const d = curr.diac;
+            if (d.includes(H_FATHAH) || d.includes(H_FATHATAN) || d.includes(H_DAMMAH) || d.includes(H_DAMMATAN)) {
+              addRule(
+                "Ra Tafkhim (Tebal)",
+                "Materi 10: Hukum Ra",
+                "Huruf ra (ر) berharakat fathah atau dhammah sehingga wajib dibaca tebal."
+              );
+            } else if (d.includes(H_KASRAH) || d.includes(H_KASRATAN)) {
+              addRule(
+                "Ra Tarqiq (Tipis)",
+                "Materi 10: Hukum Ra",
+                "Huruf ra (ر) berharakat kasrah sehingga wajib dibaca tipis."
+              );
+            } else if (hasSukun(d)) {
+              const prevDiac = prev ? prev.diac : "";
+              const nextChar = next ? next.char : "";
+              if (prevDiac.includes(H_KASRAH) && ISTILA_LETTERS.has(nextChar) && next && next.diac.includes(H_FATHAH)) {
+                addRule(
+                  "Ra Tafkhim (Sukun setelah Kasrah bertemu Isti'la')",
+                  "Materi 10: Hukum Ra",
+                  `Huruf ra sukun didahului kasrah namun bertemu huruf isti'la' '${nextChar}' berharakat fathah dalam satu kata sehingga dibaca tebal.`
+                );
+              } else if (prevDiac.includes(H_KASRAH)) {
+                addRule(
+                  "Ra Tarqiq (Tipis)",
+                  "Materi 10: Hukum Ra",
+                  "Huruf ra bertanda sukun dan didahului huruf berharakat kasrah asli sehingga dibaca tipis."
+                );
+              } else {
+                addRule(
+                  "Ra Tafkhim (Tebal)",
+                  "Materi 10: Hukum Ra",
+                  "Huruf ra bertanda sukun dan didahului harakat fathah atau dhammah sehingga dibaca tebal."
+                );
+              }
+            }
+          }
+
+          // 8. MATERI 12 & 13: MAD ASLI (THABI'I) & MAD FAR'I
+          const isExplicitMadLetter = (curr.char === "ا" || curr.char === "و" || curr.char === "ي" || curr.char === "ى");
+          const isAlifMad = (curr.char === "ا" || curr.char === "ى" || curr.diac.includes(H_DAGGER_ALIF)) &&
+                            (curr.diac.includes(H_DAGGER_ALIF) || (prev && (prev.diac.includes(H_FATHAH) || prev.diac.includes(H_DAGGER_ALIF))));
+          const isWawMad = curr.char === "و" && !hasVowel(curr.diac) && !curr.diac.includes(H_SHADDA) && prev && prev.diac.includes(H_DAMMAH);
+          const isYaMad = (curr.char === "ي" || curr.char === "ى" || curr.char === "ۦ") && !hasVowel(curr.diac) && !curr.diac.includes(H_SHADDA) && prev && prev.diac.includes(H_KASRAH);
+
+          if (prev && (prev.char === "أ" || prev.char === "إ" || prev.char === "آ" || prev.char === "ء") && isExplicitMadLetter && (isAlifMad || isWawMad || isYaMad || prev.char === "آ")) {
+            addRule(
+              "Mad Badal",
+              "Materi 13: Mad Far'i",
+              "Huruf hamzah bertemu huruf mad (pengganti hamzah sukun) sehingga dibaca panjang 2 harakat."
+            );
+          } else if (isAlifMad || isWawMad || isYaMad) {
+            const afterMad = next;
+            const isHamzahAfterSameWord = afterMad && ["ء", "أ", "إ", "ؤ", "ئ"].includes(afterMad.char);
+            const isShaddaAfterSameWord = afterMad && afterMad.diac.includes(H_SHADDA);
+            const isSukunAfterSameWord = afterMad && hasSukun(afterMad.diac) && i + 1 < units.length - 1;
+            const isLastLetterBeforeWaqaf = wIdx === rawTokens.length - 1 && i === units.length - 2;
+
+            const isEndMad = i === units.length - 1 || (i === units.length - 2 && units[i + 1].char === "ا");
+            const nextFirst = nextWord ? tokenizeArabicWord(nextWord)[0] : null;
+            const isHamzahNextWord = isEndMad && nextFirst && ["ء", "أ", "إ", "ٱ"].includes(nextFirst.char) && hasVowel(nextFirst.diac);
+
+            if (isHamzahAfterSameWord) {
+              addRule(
+                "Mad Wajib Muttashil",
+                "Materi 13: Mad Far'i",
+                "Huruf mad bertemu huruf hamzah dalam satu kata sehingga wajib dibaca panjang 4–5 harakat."
+              );
+            } else if (isHamzahNextWord) {
+              addRule(
+                "Mad Jaiz Munfashil",
+                "Materi 13: Mad Far'i",
+                "Huruf mad di akhir kata bertemu huruf hamzah di awal kata berikutnya sehingga dibaca panjang 4–5 harakat."
+              );
+            } else if (isShaddaAfterSameWord) {
+              addRule(
+                "Mad Lazim Mutsaqqal Kilmi",
+                "Materi 13: Mad Far'i",
+                `Huruf mad bertemu huruf bertasydid ('${afterMad.char}') dalam satu kata sehingga wajib dibaca panjang 6 harakat.`
+              );
+            } else if (isSukunAfterSameWord) {
+              addRule(
+                "Mad Lazim Mukhaffaf Kilmi",
+                "Materi 13: Mad Far'i",
+                `Huruf mad bertemu huruf sukun asli ('${afterMad.char}') dalam satu kata sehingga wajib dibaca panjang 6 harakat.`
+              );
+            } else if (isLastLetterBeforeWaqaf) {
+              addRule(
+                "Mad 'Aridh Lissukun",
+                "Materi 13: Mad Far'i",
+                `Huruf mad bertemu huruf hidup ('${afterMad.char}') yang disukunkan karena waqaf di akhir ayat sehingga boleh dibaca panjang 2, 4, atau 6 harakat.`
+              );
+            } else {
+              addRule(
+                "Mad Thabi'i (Mad Asli)",
+                "Materi 12: Mad Asli",
+                "Terdapat huruf mad (alif setelah fathah, waw sukun setelah dhammah, atau ya sukun setelah kasrah) tanpa hamzah/sukun setelahnya sehingga dibaca panjang 2 harakat."
+              );
+            }
+          }
+
+          if (
+            wIdx === rawTokens.length - 1 &&
+            curr.diac.includes(H_FATHATAN) &&
+            curr.char !== "ة" &&
+            (i === units.length - 1 || (i === units.length - 2 && (units[i + 1].char === "ا" || units[i + 1].char === "ى")))
+          ) {
+            addRule(
+              "Mad 'Iwadh",
+              "Materi 13: Mad Far'i",
+              "Berhenti (waqaf) pada huruf berharakat fathatain (selain ta marbuthah) sehingga tanwin diganti bacaan mad panjang 2 harakat."
+            );
+          }
+
+          if (
+            wIdx === rawTokens.length - 1 &&
+            i === units.length - 2 &&
+            (curr.char === "و" || curr.char === "ي") &&
+            hasSukun(curr.diac) &&
+            prev &&
+            prev.diac.includes(H_FATHAH)
+          ) {
+            addRule(
+              "Mad Layyin (Mad Lin)",
+              "Materi 13: Mad Far'i",
+              `Huruf '${curr.char}' sukun didahului harakat fathah dan berada sebelum huruf yang disukunkan karena waqaf sehingga dibaca lunak.`
+            );
+          }
+
+          if (
+            i === units.length - 1 &&
+            curr.char === "ه" &&
+            (curr.diac.includes(H_DAMMAH) || curr.diac.includes(H_KASRAH)) &&
+            prev &&
+            hasVowel(prev.diac) &&
+            nextWord
+          ) {
+            const nextFirst = tokenizeArabicWord(nextWord)[0];
+            if (nextFirst && ["ء", "أ", "إ"].includes(nextFirst.char)) {
+              addRule(
+                "Mad Shilah Thawilah",
+                "Materi 13: Mad Far'i",
+                "Ha dhamir (kata ganti) diapit dua huruf berharakat dan bertemu huruf hamzah pada kata berikutnya sehingga dibaca panjang 4–5 harakat."
+              );
+            } else if (curr.diac.includes("\u06E5") || curr.diac.includes("\u06E6")) {
+              addRule(
+                "Mad Shilah Qashirah",
+                "Materi 13: Mad Far'i",
+                "Ha dhamir (kata ganti) diapit dua huruf berharakat tanpa bertemu hamzah sehingga dibaca panjang 2 harakat."
+              );
+            }
+          }
+        }
+
+        if (ayahNum === 1 && wIdx === 0 && ["الم", "المص", "الر", "المر", "كهيعص", "طه", "طسم", "طس", "يس", "ص", "حم", "عسق", "ق", "ن"].includes(plainStrict)) {
+          addRule(
+            "Mad Lazim Harfi (Mutsaqqal / Mukhaffaf)",
+            "Materi 13: Mad Far'i",
+            "Huruf pembuka surah (Fawatihus Suwar) yang dieja sesuai nama huruf hijaiyahnya."
+          );
+        }
+
+        if (lawsFound.length > 0) {
+          results.push({
+            lafadz: word,
+            rules: lawsFound
+          });
+        }
+      }
+
+      return results;
+    }
+
+    // =========================================================================
+    // 5. INTEGRASI API AL-QUR'AN RASM UTSMANI & RENDER UI
+    // =========================================================================
+    const surahSelect = document.getElementById("surahSelect");
+    const ayahInput = document.getElementById("ayahInput");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const verseCard = document.getElementById("verseCard");
+    const verseTitle = document.getElementById("verseTitle");
+    const sajdahBadge = document.getElementById("sajdahBadge");
+    const arabicText = document.getElementById("arabicText");
+    const resultBody = document.getElementById("resultBody");
+    const ruleSummaryCount = document.getElementById("ruleSummaryCount");
+    const printFooter = document.getElementById("printFooter");
+
+    let surahList = [];
+
+    async function loadSurahs() {
+      try {
+        const res = await fetch("https://api.alquran.cloud/v1/surah");
+        const json = await res.json();
+        surahList = json.data;
+        surahSelect.innerHTML = surahList
+          .map(s => `<option value="${s.number}">${s.number}. ${s.englishName} (${s.name}) — ${s.numberOfAyahs} Ayat</option>`)
+          .join("");
+        analyzeAyah();
+      } catch (err) {
+        surahSelect.innerHTML = `<option value="1">1. Al-Fatihah (Gagal memuat daftar online)</option>`;
+      }
+    }
+
+    async function analyzeAyah() {
+      const surahNum = parseInt(surahSelect.value, 10) || 1;
+      const ayahNum = parseInt(ayahInput.value, 10) || 1;
+      const surahInfo = surahList.find(s => s.number === surahNum);
+
+      if (surahInfo && (ayahNum < 1 || ayahNum > surahInfo.numberOfAyahs)) {
+        alert(`Surah ${surahInfo.englishName} hanya memiliki ${surahInfo.numberOfAyahs} ayat.`);
+        return;
+      }
+
+      resultBody.innerHTML = `<tr><td colspan="3" class="status-msg">Mengambil teks Rasm Utsmani dan menganalisis seluruh hukum bacaan...</td></tr>`;
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${surahNum}:${ayahNum}/quran-uthmani`);
+        const json = await res.json();
+        if (json.code !== 200) throw new Error("Ayat tidak ditemukan");
+
+        const data = json.data;
+        const textUthmani = data.text;
+
+        verseCard.style.display = "block";
+        verseTitle.textContent = `QS. ${data.surah.englishName} (${data.surah.name}) : Ayat ${data.numberInSurah}`;
+        arabicText.textContent = textUthmani;
+
+        if (AYAT_SAJDAH.has(`${surahNum}:${ayahNum}`)) {
+          sajdahBadge.style.display = "inline-block";
+        } else {
+          sajdahBadge.style.display = "none";
+        }
+
+        const analyzed = analyzeVerseWords(surahNum, ayahNum, textUthmani);
+        let totalRules = 0;
+        analyzed.forEach(item => (totalRules += item.rules.length));
+
+        ruleSummaryCount.textContent = `${analyzed.length} Lafadz | ${totalRules} Hukum Terdeteksi`;
+
+        if (analyzed.length === 0) {
+          resultBody.innerHTML = `<tr><td colspan="3" class="status-msg">Tidak ditemukan hukum tajwid khusus pada ayat ini.</td></tr>`;
+          return;
+        }
+
+        resultBody.innerHTML = analyzed
+          .map((item, idx) => {
+            const rulesHtml = item.rules
+              .map(
+                r => `
+                <div class="rule-item">
+                  <span class="rule-title ${r.isGharib ? "gharib" : ""}">${r.law}</span>
+                  <span class="rule-cat">${r.category}</span>
+                  <span class="rule-reason">${r.reason}</span>
+                </div>
+              `
+              )
+              .join("");
+
+            return `
+              <tr>
+                <td class="col-no">${idx + 1}</td>
+                <td class="col-lafadz">${item.lafadz}</td>
+                <td>${rulesHtml}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        const now = new Date().toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short" });
+        printFooter.textContent = `Dicetak pada ${now} | Analisis Multi-Hukum Tajwid & Gharib — Mokh Agus Khoirunniam, S.Pd.`;
+      } catch (error) {
+        resultBody.innerHTML = `<tr><td colspan="3" class="status-msg">Terjadi kesalahan saat mengambil data ayat. Pastikan koneksi internet aktif.</td></tr>`;
+      }
+    }
+
+    surahSelect.addEventListener("change", () => {
+      ayahInput.value = 1;
+      analyzeAyah();
+    });
+
+    analyzeBtn.addEventListener("click", analyzeAyah);
+    ayahInput.addEventListener("keypress", e => {
+      if (e.key === "Enter") analyzeAyah();
+    });
+
+    loadSurahs();
+  </script>
+</body>
+</html>
